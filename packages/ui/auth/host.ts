@@ -8,6 +8,7 @@
  *
  * Pure: no Svelte, no browser globals, so the rules are tested on their own.
  */
+import type { Theme } from '../theme';
 
 /** The `client` section of /kitebase/info: where the client lives, who logs in. */
 export interface ClientInfo {
@@ -22,6 +23,8 @@ export interface ClientInfo {
   icon?: string | null;
   favicon?: string | null;
   header?: { subtitle?: string; height?: number };
+  /** `client.theme`: a font family and the colours, as the server checked them. */
+  theme?: Theme;
 }
 
 /** The tab's icon: the app's favicon, else its icon, else the client's own. */

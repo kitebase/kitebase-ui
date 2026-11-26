@@ -518,7 +518,7 @@
                 role="option"
                 aria-selected={String(value) === String(opt.id)}
                 class="cursor-pointer px-3 py-2 text-sm
-                       {highlighted === i ? 'bg-blue-50' : 'hover:bg-blue-50'}
+                       {highlighted === i ? 'bg-accent-subtle' : 'hover:bg-accent-subtle'}
                        {String(value) === String(opt.id) ? 'font-semibold text-brand' : ''}"
                 onclick={() => selectOption(opt)}
               >
@@ -542,7 +542,7 @@
             aria-selected="false"
             tabindex="-1"
             class="cursor-pointer px-3 py-2 text-xs
-                   {highlighted === options.length ? 'bg-blue-50' : 'hover:bg-gray-50'}"
+                   {highlighted === options.length ? 'bg-accent-subtle' : 'hover:bg-gray-50'}"
             style="color: var(--kb-text-subtle)"
             onclick={openPicker}
           >

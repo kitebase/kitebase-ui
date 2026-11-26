@@ -163,7 +163,7 @@
 
 <nav class="px-2 pb-4 text-sm">
   {#if error}
-    <div class="px-2 py-1 text-xs text-red-600">{error}</div>
+    <div class="px-2 py-1 text-xs text-danger">{error}</div>
   {/if}
 
   {#snippet renderNodes(nodes: MenuNode[], depth: number)}

@@ -119,7 +119,7 @@
                 value={String(choice.value)}
                 label={choice.label}
                 class="flex cursor-pointer items-center px-3 py-2 text-sm
-                       hover:bg-blue-50 data-[highlighted]:bg-blue-50
+                       hover:bg-accent-subtle data-[highlighted]:bg-accent-subtle
                        data-[selected]:font-semibold data-[selected]:text-brand"
               >
                 {choice.label}

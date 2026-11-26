@@ -478,10 +478,10 @@
     align-items: center;
     gap: 0.3rem;
     padding: 0.25rem 0.6rem;
-    border: 1px solid var(--kb-accent, #3b82f6);
+    border: 1px solid var(--kb-accent);
     border-radius: 0.25rem;
-    background: color-mix(in srgb, var(--kb-accent, #3b82f6) 12%, transparent);
-    color: var(--kb-accent, #3b82f6);
+    background: color-mix(in srgb, var(--kb-accent) 12%, transparent);
+    color: var(--kb-accent);
     font-size: 0.75rem;
     cursor: pointer;
   }
@@ -581,8 +581,8 @@
   }
 
   .kb-re-join-or {
-    border-color: color-mix(in srgb, var(--kb-accent, #3b82f6) 40%, transparent);
-    color: var(--kb-accent, #3b82f6);
+    border-color: color-mix(in srgb, var(--kb-accent) 40%, transparent);
+    color: var(--kb-accent);
   }
 
   .kb-re-select {
@@ -645,7 +645,7 @@
     border: none;
     background: none;
     padding: 0;
-    color: var(--kb-accent, #3b82f6);
+    color: var(--kb-accent);
     font-size: 0.68rem;
     text-decoration: underline;
     cursor: pointer;

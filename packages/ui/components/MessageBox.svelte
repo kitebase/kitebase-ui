@@ -10,10 +10,10 @@
 
   // Variant → icon colour + title colour
   const variantStyle: Record<string, { icon: string; title: string }> = {
-    info:    { icon: 'text-blue-500',  title: 'text-gray-900' },
-    warning: { icon: 'text-amber-500', title: 'text-gray-900' },
-    error:   { icon: 'text-red-500',   title: 'text-red-700'  },
-    danger:  { icon: 'text-red-600',   title: 'text-red-700'  },
+    info:    { icon: 'text-brand',   title: 'text-gray-900' },
+    warning: { icon: 'text-warning', title: 'text-gray-900' },
+    error:   { icon: 'text-danger',  title: 'text-danger'   },
+    danger:  { icon: 'text-danger',  title: 'text-danger'   },
   };
 
   let vstyle = $derived(active ? variantStyle[active.variant] : variantStyle.info);

@@ -1227,10 +1227,10 @@
     success: '✓'
   };
   const STATUS_COLOR: Record<string, string> = {
-    info: 'text-blue-600',
-    warning: 'text-amber-600',
+    info: 'text-brand',
+    warning: 'text-warning',
     error: 'text-danger',
-    success: 'text-green-600'
+    success: 'text-success'
   };
 </script>
 
@@ -1790,7 +1790,7 @@
           type="button"
           class="-mb-px border-b-2 px-4 py-2 text-sm transition-colors"
           style={i === activeIdx
-            ? 'border-color: var(--kb-brand, #3b82f6); color: var(--kb-brand, #3b82f6); font-weight: 500'
+            ? 'border-color: var(--kb-accent); color: var(--kb-accent); font-weight: 500'
             : 'border-color: transparent; color: var(--kb-text-subtle)'}
           onclick={() => { tabStates[tabKey] = i; }}
         >
@@ -1912,12 +1912,12 @@
   }
 
   .kb-phase-step.current .kb-phase-num {
-    border-color: var(--kb-brand, #3b82f6);
-    background: var(--kb-brand, #3b82f6);
+    border-color: var(--kb-accent);
+    background: var(--kb-accent);
     color: var(--kb-bg, #fff);
   }
 
-  .kb-phase-step.done .kb-phase-num { border-color: var(--kb-brand, #3b82f6); color: var(--kb-brand, #3b82f6); }
+  .kb-phase-step.done .kb-phase-num { border-color: var(--kb-accent); color: var(--kb-accent); }
 
   /* A bar, not a form: the read-only widgets lose their boxes and labels shrink */
   .kb-phase-summary {

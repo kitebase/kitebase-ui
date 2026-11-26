@@ -72,7 +72,7 @@
   {#if loading}
     <div class="flex h-full items-center justify-center gap-2 text-sm text-gray-500">
       <div
-        class="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent"
+        class="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent"
       ></div>
       Loading…
     </div>
