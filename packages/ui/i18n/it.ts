@@ -216,6 +216,10 @@ registerTranslations('it', {
 
   // chrome
   'Back to home':             'Torna alla home',
+  'Hide menu':                'Nascondi il menu',
+  'Show menu':                'Mostra il menu',
+  'Collapse all':             'Comprimi tutto',
+  'Expand all':               'Espandi tutto',
 
   // field help
   'Help':                     'Aiuto',

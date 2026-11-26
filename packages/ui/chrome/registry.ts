@@ -19,6 +19,8 @@ import LoginLogout from './components/LoginLogout.svelte';
 import Clock from './components/Clock.svelte';
 import CurrentDate from './components/CurrentDate.svelte';
 import StatusArea from './components/StatusArea.svelte';
+import SideToggle from './components/SideToggle.svelte';
+import MenuCollapse from './components/MenuCollapse.svelte';
 import WorkArea from './components/WorkArea.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,6 +34,8 @@ export const registry: Record<string, Component<any>> = {
   'current-date': CurrentDate,
   'status-area': StatusArea,
   'menu-tree': MenuSidebar,
+  'side-toggle': SideToggle,
+  'menu-collapse': MenuCollapse,
   'work-area': WorkArea,
   // Declared but not yet implemented (slots stay empty if referenced):
   //   'menu-dropdown', 'quickbar', 'tenant-badge', 'notifications', 'communications'

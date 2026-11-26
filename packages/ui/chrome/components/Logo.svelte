@@ -1,17 +1,21 @@
 <script lang="ts">
   import { getContext } from 'svelte';
   import { _ } from '../../i18n';
+  import { authStore } from '../../auth/store.svelte';
   import { stack as globalStack, type StackInstance } from '../../stack/stack.svelte';
 
-  // Seam: later the logo image URL comes from env.config('logo') /
-  // get_server_config. For now a simple framework mark — do not hardcode a
-  // brand here. Whatever it shows, it leads home: clearing the stack uncovers
-  // the menu's home page.
+  // The app's mark (`client.icon`), drawn at the header's height with its own
+  // proportions: a wide logo stays wide. Without one, a plain framework mark,
+  // never a brand. Whatever it shows, it leads home: clearing the stack
+  // uncovers the menu's home page. An <img>, so an SVG's scripts never run.
+  const icon = $derived(authStore.client?.icon ?? null);
   const stack = getContext<StackInstance>('kb:stack') ?? globalStack;
 </script>
 
-<button type="button" class="kb-logo" onclick={() => stack.clear()}
-        title={_('Back to home')} aria-label={_('Back to home')}>K</button>
+<button type="button" class="kb-logo" class:kb-logo-image={icon} onclick={() => stack.clear()}
+        title={_('Back to home')} aria-label={_('Back to home')}>
+  {#if icon}<img src={icon} alt="" />{:else}K{/if}
+</button>
 
 <style>
   .kb-logo {
@@ -27,5 +31,18 @@
     font-weight: 700;
     font-size: 0.9rem;
     cursor: pointer;
+  }
+  .kb-logo-image {
+    width: auto;
+    height: var(--kb-header-mark, 1.75rem);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .kb-logo-image img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: 12rem;
   }
 </style>

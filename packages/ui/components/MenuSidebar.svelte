@@ -16,6 +16,7 @@
   import { msgbox } from './msgbox.svelte';
   import { applyResult } from './resultAction';
   import { home } from '../chrome/home.svelte';
+  import { layout, type TreeControl } from '../chrome/layout.svelte';
 
   interface MenuNode {
     id: string;
@@ -75,6 +76,25 @@
       error = e instanceof Error ? e.message : String(e);
     }
   }
+
+  /** Every group, closed or open: one gesture for the whole tree. */
+  const allGroups = $derived(collectGroupIds(items));
+  const anyExpanded = $derived(expanded.size > 0);
+
+  function toggleAll() {
+    expanded = anyExpanded ? new Set() : new Set(allGroups);
+  }
+
+  // Lent to the chrome: the button that folds the whole tree lives outside it.
+  $effect(() => {
+    const control: TreeControl = {
+      get hasGroups() { return allGroups.length > 0; },
+      get anyExpanded() { return anyExpanded; },
+      toggleAll,
+    };
+    layout.tree = control;
+    return () => { if (layout.tree === control) layout.tree = null; };
+  });
 
   function toggle(id: string) {
     const next = new Set(expanded);

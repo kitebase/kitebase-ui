@@ -32,7 +32,7 @@ const classic: BlueprintDef = {
       area3: [{ component: 'work-area' }],
       // area4 = bottom strip (used here as the status bar)
       area4: {
-        start: [{ component: 'current-date' }, { component: 'status-area' }],
+        start: [{ component: 'side-toggle' }, { component: 'menu-collapse' }, { component: 'current-date' }, { component: 'status-area' }],
       },
     },
   },

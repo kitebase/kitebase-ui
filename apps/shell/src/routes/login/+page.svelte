@@ -7,6 +7,7 @@
   // The app's name and texts, from /info: readable before signing in.
   const title = $derived(authStore.client?.title || 'Kitebase');
   const signin = $derived(authStore.client?.signin ?? {});
+  const icon = $derived(authStore.client?.icon ?? null);
 
   let username = $state('');
   let password = $state('');
@@ -31,6 +32,9 @@
 {#if showForm}
   <div class="flex min-h-screen items-center justify-center bg-gray-50">
     <div class="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
+      {#if icon}
+        <img src={icon} alt="" class="mb-4 h-12 w-auto max-w-full" />
+      {/if}
       <h1 class="text-2xl font-semibold text-gray-900" class:mb-6={!signin.subtitle}>{title}</h1>
       {#if signin.subtitle}
         <p class="mb-6 text-sm text-gray-500">{signin.subtitle}</p>

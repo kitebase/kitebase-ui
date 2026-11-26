@@ -18,6 +18,15 @@ export interface ClientInfo {
   /** The app's name (`title` in config.yaml), and what its own login page shows. */
   title?: string | null;
   signin?: { subtitle?: string; hint?: string };
+  /** The look (`client.icon`, `client.favicon`, `client.header`): images as data URLs. */
+  icon?: string | null;
+  favicon?: string | null;
+  header?: { subtitle?: string; height?: number };
+}
+
+/** The tab's icon: the app's favicon, else its icon, else the client's own. */
+export function faviconOf(client: ClientInfo | null | undefined, fallback: string): string {
+  return client?.favicon || client?.icon || fallback;
 }
 
 /**
