@@ -22,10 +22,12 @@
  *       a page on the stack, or a dialog when the view says `presentation:
  *       dialog`; its values are merged into `then.params`, and `then` is
  *       applied with these same rules. Cancel ends the chain
- *   {action: 'upload', op, params, accept?}                      → a file to send:
+ *   {action: 'upload', op, params, accept?, multiple?}           → a file to send:
  *       the browser's file picker, then the call to the upload route with the
  *       file; its questions are asked and the same file sent again with the
- *       answers, and the answer is applied with these same rules
+ *       answers, and the answer is applied with these same rules. With
+ *       `multiple` the picker takes several, each is sent on its own, and one
+ *       box says how many went and why the others did not
  *   {action: 'open_form', page, draft, title?}                   → a new document
  *       the server prepared (a sheet, a duplicate), open in its form to be
  *       finished; saved, the view refreshes it. With `id` instead of `draft`,
@@ -43,7 +45,7 @@
 import { api, COMMAND_TIMEOUT } from '../api/client';
 import { errorText } from '../api/envelope';
 import { msgbox } from './msgbox.svelte';
-import { _ } from '../i18n';
+import { _, _t } from '../i18n';
 import PanelPage from './PanelPage.svelte';
 import FormStepPage from './FormStepPage.svelte';
 import DataFormView from './DataFormView.svelte';
@@ -166,6 +168,10 @@ async function applyBody(body: Payload, ctx: ResultContext, fallback?: string): 
     case 'upload': {
       if (typeof body.op !== 'string') return;
       const accept = Array.isArray(body.accept) ? (body.accept as string[]).join(',') : undefined;
+      if (body.multiple === true) {
+        await uploadMany(body.op, (body.params ?? {}) as Payload, await pickFiles(accept), ctx);
+        return;
+      }
       const file = await pickFile(accept);
       if (!file) return;               // the picker closed: nothing asked, nothing done
       const res = await callJudged(body.op, (body.params ?? {}) as Payload, ctx.title,
@@ -191,6 +197,52 @@ async function applyBody(body: Payload, ctx: ResultContext, fallback?: string): 
   });
   if (Array.isArray(body.touched) && ctx.refreshRows) await ctx.refreshRows(body.touched);
   else ctx.reload?.();
+}
+
+/**
+ * Several files, one call each: a refusal stops nothing, and the box at the
+ * end names the files refused with the reason. A question dismissed stops the
+ * ones not sent yet.
+ */
+async function uploadMany(op: string, params: Payload, files: File[], ctx: ResultContext): Promise<void> {
+  if (!files.length) return;
+  let sent = 0;
+  const refused: string[] = [];
+  for (const file of files) {
+    const res = await callJudged(op, params, ctx.title,
+                                 (o, p) => api.sendFile(o, p, file));
+    if (res.cancelled) break;
+    if (res.status === 'success') sent++;
+    else refused.push(`${file.name}: ${errorText(res, _('The operation failed'))}`);
+  }
+  await msgbox.show({
+    title: ctx.title,
+    message: refused.length
+      ? _t('{sent} of {total} files sent; the others were refused.', { sent, total: files.length })
+      : _t('{sent} files sent.', { sent }),
+    detail: refused.length ? refused.join('\n') : undefined,
+    detailLabel: _('Show the refused ones'),
+    variant: refused.length ? 'warning' : 'info',
+    buttons: [{ label: 'OK', value: undefined, variant: 'primary' }],
+  });
+  ctx.reload?.();
+}
+
+/** The browser's file picker, for several files: none when it closes without. */
+export function pickFiles(accept?: string): Promise<File[]> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.hidden = true;
+    input.dataset.kbPicker = '';
+    if (accept) input.accept = accept;
+    const done = (files: File[]) => { input.remove(); resolve(files); };
+    input.addEventListener('change', () => done(Array.from(input.files ?? [])), { once: true });
+    input.addEventListener('cancel', () => done([]), { once: true });
+    document.body.appendChild(input);
+    input.click();
+  });
 }
 
 /**

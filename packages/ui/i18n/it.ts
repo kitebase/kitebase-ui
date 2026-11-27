@@ -253,4 +253,10 @@ registerTranslations('it', {
   'Keep the row, with their changes': 'Tieni la riga, con le sue modifiche',
   'Someone else deleted this document meanwhile: it cannot be saved':
     'Nel frattempo un altro ha eliminato questo documento: non si può salvare',
+
+  // several files sent at once
+  '{sent} of {total} files sent; the others were refused.':
+    '{sent} file inviati su {total}; gli altri sono stati rifiutati.',
+  '{sent} files sent.':       '{sent} file inviati.',
+  'Show the refused ones':    'Mostra quelli rifiutati',
 });
