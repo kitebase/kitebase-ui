@@ -67,7 +67,7 @@
 </script>
 
 <textarea
-  class="input resize-y font-mono text-sm {readonly ? 'read-only:bg-gray-50 read-only:cursor-default read-only:text-gray-600' : ''}"
+  class="input resize-y font-mono text-sm {readonly ? 'read-only:bg-kb-surface read-only:cursor-default read-only:text-kb-text' : ''}"
   rows={field.rows as number | undefined ?? 2}
   value={text}
   oninput={handleInput}

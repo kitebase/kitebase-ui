@@ -73,7 +73,7 @@
 </script>
 
 {#if readonly}
-  <span class="block rounded-btn border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+  <span class="block rounded-btn border border-kb-border bg-kb-surface px-3 py-2 text-sm text-kb-text">
     {selectedLabel || '—'}
   </span>
 
@@ -96,7 +96,7 @@
       />
       <Combobox.Trigger
         tabindex={-1}
-        class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+        class="absolute right-2 top-1/2 -translate-y-1/2 text-kb-text-subtle hover:text-kb-text"
         aria-label={_('Select')}
       >
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -107,12 +107,12 @@
 
     <Combobox.Portal>
       <Combobox.Content
-        class="z-50 mt-1 w-full overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg"
+        class="z-50 mt-1 w-full overflow-hidden rounded-md border border-kb-border bg-kb-bg shadow-lg"
         sideOffset={4}
       >
         <Combobox.Viewport class="max-h-48 overflow-auto py-1">
           {#if filtered.length === 0}
-            <div class="px-3 py-2 text-sm text-gray-400">{_('No results')}</div>
+            <div class="px-3 py-2 text-sm text-kb-text-subtle">{_('No results')}</div>
           {:else}
             {#each filtered as choice (choice.value)}
               <Combobox.Item

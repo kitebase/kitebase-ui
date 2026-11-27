@@ -542,7 +542,7 @@
             aria-selected="false"
             tabindex="-1"
             class="cursor-pointer px-3 py-2 text-xs
-                   {highlighted === options.length ? 'bg-accent-subtle' : 'hover:bg-gray-50'}"
+                   {highlighted === options.length ? 'bg-accent-subtle' : 'hover:bg-kb-surface'}"
             style="color: var(--kb-text-subtle)"
             onclick={openPicker}
           >

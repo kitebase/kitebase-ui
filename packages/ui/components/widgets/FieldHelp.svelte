@@ -24,7 +24,7 @@
 <Popover.Root bind:open>
   <Popover.Trigger
     tabindex={-1}
-    class="ml-1 inline-flex align-middle text-gray-400 hover:text-brand focus:outline-none"
+    class="ml-1 inline-flex align-middle text-kb-text-subtle hover:text-brand focus:outline-none"
     aria-label={_('Help')}
     title={_('Help (F1)')}
   >
@@ -38,10 +38,10 @@
       trapFocus={false}
       onOpenAutoFocus={(e) => e.preventDefault()}
       onCloseAutoFocus={(e) => e.preventDefault()}
-      class="z-50 max-w-sm rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs
-             font-normal text-gray-600 shadow-lg"
+      class="z-50 max-w-sm rounded-lg border border-kb-border bg-kb-bg px-3 py-2 text-xs
+             font-normal text-kb-text shadow-lg"
     >
-      {#if label}<p class="mb-1 font-medium text-gray-800">{label}</p>{/if}
+      {#if label}<p class="mb-1 font-medium text-kb-text-strong">{label}</p>{/if}
       <p class="whitespace-pre-line">{text}</p>
       {#if onguide}
         <button type="button" class="mt-1 text-brand hover:underline" onclick={onguide}>

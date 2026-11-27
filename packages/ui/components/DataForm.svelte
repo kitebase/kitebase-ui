@@ -1317,8 +1317,8 @@
 <!-- ── Toolbar snippet ───────────────────────────────────────────────────── -->
 {#snippet toolbar(borderSide: 'top' | 'bottom')}
   <div
-    class="flex flex-shrink-0 items-center gap-2 bg-gray-50 px-4 py-2
-    {borderSide === 'top' ? 'border-t' : 'border-b'} border-gray-200"
+    class="flex flex-shrink-0 items-center gap-2 bg-kb-surface px-4 py-2
+    {borderSide === 'top' ? 'border-t' : 'border-b'} border-kb-border"
   >
     {#if buttonAlign === 'right'}
       <!-- Status on LEFT (flex-1 absorbs space), buttons pinned RIGHT -->
@@ -1395,7 +1395,7 @@
           {/if}
         </button>
       {:else if action.id === 'separator'}
-        <span class="mx-1 h-5 border-l border-gray-200"></span>
+        <span class="mx-1 h-5 border-l border-kb-border"></span>
       {:else}
         <!-- Custom action — extended in Step B/C -->
         <button class="btn btn-secondary py-1.5 text-xs" disabled>
@@ -1433,7 +1433,7 @@
 
   <!-- Label (not for boolean — boolean has its own inline label) -->
   {#if widgetType !== 'boolean'}
-    <label for="field-{field.name}" class="mb-1 block text-sm font-medium text-gray-700">
+    <label for="field-{field.name}" class="mb-1 block text-sm font-medium text-kb-text">
       {field.label ?? field.name}
       {#if field.required && isEditable}
         <span class="ml-0.5 text-danger">*</span>
@@ -1507,7 +1507,7 @@
           readonly={fieldReadonly}
           {field}
         />
-        <span class="text-sm font-medium text-gray-700">
+        <span class="text-sm font-medium text-kb-text">
           {field.label ?? field.name}
           {#if field.required && isEditable}
             <span class="ml-0.5 text-danger">*</span>

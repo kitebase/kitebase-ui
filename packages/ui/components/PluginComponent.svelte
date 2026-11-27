@@ -43,13 +43,13 @@
 </script>
 
 {#if loading}
-  <div class="flex items-center gap-2 p-4 text-sm text-gray-500">
+  <div class="flex items-center gap-2 p-4 text-sm text-kb-text-muted">
     <div class="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent"></div>
     Loading {componentId}…
   </div>
 {:else if error}
-  <div class="rounded border border-red-200 bg-red-50 p-4 text-sm">
-    <p class="font-medium text-red-800">Plugin load error</p>
+  <div class="rounded border border-danger/30 bg-kb-danger-subtle p-4 text-sm">
+    <p class="font-medium text-danger">Plugin load error</p>
     <p class="mt-1 font-mono text-xs text-danger">{error}</p>
   </div>
 {:else if LoadedComponent}

@@ -33,6 +33,7 @@ const classic: BlueprintDef = {
       // area4 = bottom strip (used here as the status bar)
       area4: {
         start: [{ component: 'side-toggle' }, { component: 'menu-collapse' }, { component: 'current-date' }, { component: 'status-area' }],
+        end: [{ component: 'theme-toggle' }],
       },
     },
   },

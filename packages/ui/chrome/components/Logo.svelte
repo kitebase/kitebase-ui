@@ -2,13 +2,15 @@
   import { getContext } from 'svelte';
   import { _ } from '../../i18n';
   import { authStore } from '../../auth/store.svelte';
+  import { iconOf } from '../../auth/host';
+  import { layout } from '../layout.svelte';
   import { stack as globalStack, type StackInstance } from '../../stack/stack.svelte';
 
-  // The app's mark (`client.icon`), drawn at the header's height with its own
+  // The app's mark (`client.icon`, `client.icon_dark` on the dark palette), drawn at the header's height with its own
   // proportions: a wide logo stays wide. Without one, a plain framework mark,
   // never a brand. Whatever it shows, it leads home: clearing the stack
   // uncovers the menu's home page. An <img>, so an SVG's scripts never run.
-  const icon = $derived(authStore.client?.icon ?? null);
+  const icon = $derived(iconOf(authStore.client, layout.dark));
   const stack = getContext<StackInstance>('kb:stack') ?? globalStack;
 </script>
 

@@ -1,0 +1,222 @@
+/*
+ * Tabulator on the --kb-* tokens: the parts its own stylesheet colours and
+ * DataTable does not restyle (sort arrows, frozen columns, groups, the data
+ * tree, editors, popups, menus and edit lists, which live outside the table).
+ *
+ * Imported right after tabulator.min.css with the same selectors, so it wins
+ * by order; it follows the light and the dark palette of theme.css.
+ */
+
+/* The table's own background, under the rows */
+.tabulator .tabulator-tableholder .tabulator-table {
+  background-color: var(--kb-bg);
+  color: var(--kb-text);
+}
+.tabulator .tabulator-tableholder .tabulator-placeholder .tabulator-placeholder-contents {
+  color: var(--kb-text-subtle);
+}
+
+/* Sort arrows */
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-sorter .tabulator-arrow,
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=none] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+  border-bottom-color: var(--kb-border-input);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=ascending] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+  border-bottom-color: var(--kb-text-muted);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=descending] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+  border-top-color: var(--kb-text-muted);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=none] .tabulator-col-content .tabulator-col-sorter.tabulator-col-sorter-element .tabulator-arrow:hover,
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=ascending] .tabulator-col-content .tabulator-col-sorter.tabulator-col-sorter-element .tabulator-arrow:hover {
+  border-bottom-color: var(--kb-text);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=descending] .tabulator-col-content .tabulator-col-sorter.tabulator-col-sorter-element .tabulator-arrow:hover {
+  border-top-color: var(--kb-text);
+}
+
+/* Column title editor, column groups, calculations */
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-title .tabulator-title-editor {
+  border-color: var(--kb-border-input);
+  background: var(--kb-bg);
+  color: var(--kb-text);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-col-group .tabulator-col-group-cols,
+.tabulator .tabulator-header .tabulator-calcs-holder,
+.tabulator .tabulator-footer .tabulator-calcs-holder {
+  border-color: var(--kb-border);
+}
+.tabulator .tabulator-tableholder .tabulator-table .tabulator-row.tabulator-calcs.tabulator-calcs-top,
+.tabulator .tabulator-tableholder .tabulator-table .tabulator-row.tabulator-calcs.tabulator-calcs-bottom {
+  border-color: var(--kb-border);
+  background: var(--kb-surface);
+}
+
+/* Frozen columns */
+.tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-left,
+.tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-right,
+.tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-left,
+.tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right {
+  border-color: var(--kb-border);
+}
+.tabulator-row .tabulator-cell.tabulator-frozen {
+  background-color: inherit;
+}
+
+/* Resize guides, ranges, the fill handle */
+.tabulator .tabulator-col-resize-guide,
+.tabulator .tabulator-row-resize-guide {
+  background-color: var(--kb-text-subtle);
+}
+.tabulator .tabulator-tableholder .tabulator-range-overlay .tabulator-range,
+.tabulator .tabulator-tableholder .tabulator-range-overlay .tabulator-range-cell-active {
+  border-color: var(--kb-accent);
+}
+.tabulator-row .tabulator-cell.tabulator-range-selected:not(.tabulator-range-only-cell-selected):not(.tabulator-range-row-header) {
+  background-color: var(--kb-accent-light);
+}
+.tabulator-range-fill-handle {
+  background-color: var(--kb-accent);
+}
+
+/* The alert drawn over the table (loading, errors) */
+.tabulator .tabulator-alert {
+  background: color-mix(in srgb, var(--kb-bg) 60%, transparent);
+}
+.tabulator .tabulator-alert .tabulator-alert-msg {
+  background: var(--kb-bg);
+}
+.tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-msg {
+  border-color: var(--kb-border-input);
+  color: var(--kb-text);
+}
+.tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-error {
+  border-color: var(--kb-danger);
+  color: var(--kb-danger);
+}
+
+/* Rows: moving, row headers, editing, validation */
+.tabulator-row.tabulator-row-moving {
+  border-color: var(--kb-border-input);
+  background: var(--kb-bg);
+}
+.tabulator-row.tabulator-moving {
+  border-color: var(--kb-border);
+}
+.tabulator-row .tabulator-cell.tabulator-row-header {
+  border-color: var(--kb-border);
+  background: var(--kb-surface);
+}
+.tabulator-row.tabulator-range-highlight .tabulator-cell.tabulator-range-row-header {
+  background-color: var(--kb-surface-hover);
+  color: var(--kb-text);
+}
+.tabulator-row.tabulator-range-highlight.tabulator-range-selected .tabulator-cell.tabulator-range-row-header,
+.tabulator-row.tabulator-range-selected .tabulator-cell.tabulator-range-row-header {
+  background-color: var(--kb-accent);
+  color: #fff;
+}
+.tabulator-row .tabulator-cell.tabulator-editing {
+  border-color: var(--kb-accent);
+}
+.tabulator-row .tabulator-cell.tabulator-editing input,
+.tabulator-row .tabulator-cell.tabulator-editing select,
+.tabulator-row .tabulator-cell.tabulator-editing textarea {
+  background: var(--kb-bg);
+  color: var(--kb-text);
+}
+.tabulator-row .tabulator-cell.tabulator-validation-fail {
+  border-color: var(--kb-danger);
+}
+.tabulator-row .tabulator-cell.tabulator-validation-fail input,
+.tabulator-row .tabulator-cell.tabulator-validation-fail select {
+  color: var(--kb-danger);
+}
+.tabulator-row .tabulator-cell.tabulator-row-handle .tabulator-row-handle-box .tabulator-row-handle-bar {
+  background: var(--kb-text-subtle);
+}
+.tabulator-row .tabulator-responsive-collapse {
+  border-color: var(--kb-border);
+}
+.tabulator-row .tabulator-cell .tabulator-responsive-collapse-toggle {
+  background: var(--kb-text-muted);
+  color: var(--kb-bg);
+}
+
+/* Data tree */
+.tabulator-row .tabulator-cell .tabulator-data-tree-branch {
+  border-color: var(--kb-border-input);
+}
+.tabulator-row .tabulator-cell .tabulator-data-tree-control {
+  border-color: var(--kb-text-muted);
+  background: color-mix(in srgb, var(--kb-text) 8%, transparent);
+}
+.tabulator-row .tabulator-cell .tabulator-data-tree-control:hover {
+  background: color-mix(in srgb, var(--kb-text) 16%, transparent);
+}
+.tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-collapse:after,
+.tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-expand,
+.tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-expand:after {
+  background: var(--kb-text-muted);
+}
+
+/* Group rows */
+.tabulator-row.tabulator-group {
+  border-color: var(--kb-border);
+  background: var(--kb-surface-hover);
+  color: var(--kb-text);
+}
+.tabulator-row.tabulator-group:hover {
+  background-color: var(--kb-accent-subtle);
+}
+.tabulator-row.tabulator-group.tabulator-group-visible .tabulator-arrow {
+  border-top-color: var(--kb-text-muted);
+}
+.tabulator-row.tabulator-group .tabulator-arrow {
+  border-left-color: var(--kb-text-muted);
+}
+.tabulator-row.tabulator-group span {
+  color: var(--kb-text-muted);
+}
+
+/* The toggle editor */
+.tabulator-toggle {
+  border-color: var(--kb-border-input);
+  background: var(--kb-border-input);
+}
+.tabulator-toggle.tabulator-toggle-on {
+  background: var(--kb-accent);
+}
+.tabulator-toggle .tabulator-toggle-switch {
+  border-color: var(--kb-border-input);
+  background: var(--kb-bg);
+}
+
+/* Popups, menus and edit lists: appended to <body>, outside the table */
+.tabulator-popup-container {
+  background: var(--kb-bg);
+  border-color: var(--kb-border);
+  color: var(--kb-text);
+}
+.tabulator-menu .tabulator-menu-item:not(.tabulator-menu-item-disabled):hover {
+  background: var(--kb-surface-hover);
+}
+.tabulator-menu .tabulator-menu-item.tabulator-menu-item-submenu::after {
+  border-color: var(--kb-text-subtle);
+}
+.tabulator-menu .tabulator-menu-separator {
+  border-color: var(--kb-border);
+}
+.tabulator-edit-list .tabulator-edit-list-item,
+.tabulator-edit-list .tabulator-edit-list-placeholder,
+.tabulator-edit-list .tabulator-edit-list-group {
+  color: var(--kb-text);
+}
+.tabulator-edit-list .tabulator-edit-list-item.active,
+.tabulator-edit-list .tabulator-edit-list-item:hover {
+  color: #fff;
+  background: var(--kb-accent);
+}
+.tabulator-edit-list .tabulator-edit-list-group {
+  border-color: var(--kb-border);
+}

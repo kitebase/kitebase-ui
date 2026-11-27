@@ -86,7 +86,7 @@
 {:else}
   <div class="relative flex items-center">
     {#if prefix}
-      <span class="absolute left-3 select-none text-sm text-gray-400">{prefix}</span>
+      <span class="absolute left-3 select-none text-sm text-kb-text-subtle">{prefix}</span>
     {/if}
     <input
       type="text"
@@ -102,7 +102,7 @@
       aria-label={field.label ?? field.name}
     />
     {#if suffix}
-      <span class="absolute right-3 select-none text-sm text-gray-400">{suffix}</span>
+      <span class="absolute right-3 select-none text-sm text-kb-text-subtle">{suffix}</span>
     {/if}
   </div>
 {/if}

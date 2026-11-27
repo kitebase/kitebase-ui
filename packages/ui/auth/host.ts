@@ -21,10 +21,16 @@ export interface ClientInfo {
   signin?: { subtitle?: string; hint?: string };
   /** The look (`client.icon`, `client.favicon`, `client.header`): images as data URLs. */
   icon?: string | null;
+  icon_dark?: string | null;
   favicon?: string | null;
   header?: { subtitle?: string; height?: number };
   /** `client.theme`: a font family and the colours, as the server checked them. */
   theme?: Theme;
+}
+
+/** The app's mark on the palette in use: on the dark one, its dark icon if it has one. */
+export function iconOf(client: ClientInfo | null | undefined, dark: boolean): string | null {
+  return (dark && client?.icon_dark) || client?.icon || null;
 }
 
 /** The tab's icon: the app's favicon, else its icon, else the client's own. */

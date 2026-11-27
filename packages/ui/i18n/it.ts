@@ -220,6 +220,8 @@ registerTranslations('it', {
   'Show menu':                'Mostra il menu',
   'Collapse all':             'Comprimi tutto',
   'Expand all':               'Espandi tutto',
+  'Dark theme':               'Tema scuro',
+  'Light theme':              'Tema chiaro',
 
   // field help
   'Help':                     'Aiuto',

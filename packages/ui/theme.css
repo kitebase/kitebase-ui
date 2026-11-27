@@ -2,10 +2,13 @@
  * kitebase theme: the --kb-* tokens every component reads, the Tailwind
  * colours bound to them, and the few shared component classes.
  *
- * An application changes the look through config.yaml `client.theme`
- * (font, accent, danger, success, warning): the client sets those tokens on
- * <html>, and everything derived from them follows. The accent's shades are
- * mixed from the accent, so one colour is enough.
+ * Two palettes, light on :root and dark under [data-theme='dark'] on <html>
+ * (the user's choice, kept by the client). An application changes the look
+ * through config.yaml `client.theme`: the client writes what it declares as
+ * --kb-theme-<key> (and --kb-theme-dark-<key>) on <html>, and the tokens
+ * below take it, else their default. A dark colour not declared is the light
+ * one, lightened: one accent is enough for both. The accent's shades are
+ * mixed from the accent and the background.
  *
  * Imported by each client's layout.css, after `@import 'tailwindcss'`.
  */
@@ -20,6 +23,20 @@
   --color-warning: var(--kb-warning);
   --color-surface: var(--kb-surface);
   --font-sans: var(--kb-font);
+
+  /* One colour per token, same name: bg-kb-bg, text-kb-text-muted, border-kb-border */
+  --color-kb-bg: var(--kb-bg);
+  --color-kb-surface: var(--kb-surface);
+  --color-kb-surface-hover: var(--kb-surface-hover);
+  --color-kb-border: var(--kb-border);
+  --color-kb-border-input: var(--kb-border-input);
+  --color-kb-text-strong: var(--kb-text-strong);
+  --color-kb-text: var(--kb-text);
+  --color-kb-text-muted: var(--kb-text-muted);
+  --color-kb-text-subtle: var(--kb-text-subtle);
+  --color-kb-danger-subtle: var(--kb-danger-subtle);
+  --color-kb-success-subtle: var(--kb-success-subtle);
+  --color-kb-warning-subtle: var(--kb-warning-subtle);
 }
 
 @theme {
@@ -31,13 +48,16 @@
 
 /* ── Component tokens (--kb-*) ──────────────────────────────── */
 :root {
+  color-scheme: light;
+
   /* Font: Tailwind's default stack, unless the theme names one */
-  --kb-font: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
+  --kb-font: var(--kb-theme-font, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji');
 
   /* Surfaces */
   --kb-bg:             #ffffff;
   --kb-surface:        #f9fafb;   /* gray-50  - toolbar, footer, header */
+  --kb-surface-subtle: var(--kb-surface);
   --kb-surface-hover:  #f3f4f6;   /* gray-100 - hover states */
 
   /* Borders */
@@ -45,22 +65,96 @@
   --kb-border-input:   #d1d5db;   /* gray-300 - inputs, buttons */
 
   /* Text */
+  --kb-text-strong:    #111827;   /* gray-900 - titles */
   --kb-text:           #374151;   /* gray-700 - main text */
   --kb-text-muted:     #6b7280;   /* gray-500 - secondary text */
   --kb-text-subtle:    #9ca3af;   /* gray-400 - placeholder, icons */
 
-  /* Accent: one colour, its shades mixed from it */
-  --kb-accent:         #2563eb;   /* blue-600 - primary */
+  /* Accent: one colour, its shades mixed from it and the background */
+  --kb-accent:         var(--kb-theme-accent, #2563eb);   /* blue-600 */
   --kb-accent-hover:   color-mix(in srgb, var(--kb-accent) 82%, black);
-  --kb-accent-subtle:  color-mix(in srgb, var(--kb-accent) 8%, white);   /* row hover */
-  --kb-accent-light:   color-mix(in srgb, var(--kb-accent) 16%, white);  /* active row */
-  --kb-accent-muted:   color-mix(in srgb, var(--kb-accent) 29%, white);  /* active row hover */
-  --kb-accent-border:  color-mix(in srgb, var(--kb-accent) 50%, white);  /* focus rings */
+  --kb-accent-subtle:  color-mix(in srgb, var(--kb-accent) 8%, var(--kb-bg));   /* row hover */
+  --kb-accent-light:   color-mix(in srgb, var(--kb-accent) 16%, var(--kb-bg));  /* active row */
+  --kb-accent-muted:   color-mix(in srgb, var(--kb-accent) 29%, var(--kb-bg));  /* active row hover */
+  --kb-accent-border:  color-mix(in srgb, var(--kb-accent) 50%, var(--kb-bg));  /* focus rings */
 
   /* Semantic */
-  --kb-danger:         #dc2626;   /* red-600  - errors */
-  --kb-success:        #16a34a;   /* green-600: a good state (tones) */
-  --kb-warning:        #d97706;   /* amber-600: a state to look at (tones) */
+  --kb-danger:         var(--kb-theme-danger, #dc2626);    /* red-600: errors */
+  --kb-success:        var(--kb-theme-success, #16a34a);   /* green-600: a good state */
+  --kb-warning:        var(--kb-theme-warning, #d97706);   /* amber-600: a state to look at */
+
+  /* The soft background of a semantic state: badges, banners */
+  --kb-danger-subtle:  color-mix(in srgb, var(--kb-danger) 12%, var(--kb-bg));
+  --kb-success-subtle: color-mix(in srgb, var(--kb-success) 12%, var(--kb-bg));
+  --kb-warning-subtle: color-mix(in srgb, var(--kb-warning) 14%, var(--kb-bg));
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --kb-bg:             #111827;   /* gray-900 */
+  --kb-surface:        #1a2231;
+  --kb-surface-hover:  #273244;
+
+  --kb-border:         #2f3a4b;
+  --kb-border-input:   #4b5563;   /* gray-600 */
+
+  --kb-text-strong:    #f9fafb;
+  --kb-text:           #e5e7eb;   /* gray-200 */
+  --kb-text-muted:     #9ca3af;   /* gray-400 */
+  --kb-text-subtle:    #6b7280;   /* gray-500 */
+
+  --kb-accent: var(--kb-theme-dark-accent,
+                   color-mix(in srgb, var(--kb-theme-accent, #2563eb) 72%, white));
+  --kb-accent-hover:   color-mix(in srgb, var(--kb-accent) 80%, white);
+  --kb-accent-subtle:  color-mix(in srgb, var(--kb-accent) 14%, var(--kb-bg));
+  --kb-accent-light:   color-mix(in srgb, var(--kb-accent) 24%, var(--kb-bg));
+  --kb-accent-muted:   color-mix(in srgb, var(--kb-accent) 34%, var(--kb-bg));
+  --kb-accent-border:  color-mix(in srgb, var(--kb-accent) 60%, var(--kb-bg));
+
+  --kb-danger:  var(--kb-theme-dark-danger,
+                    color-mix(in srgb, var(--kb-theme-danger, #dc2626) 70%, white));
+  --kb-success: var(--kb-theme-dark-success,
+                    color-mix(in srgb, var(--kb-theme-success, #16a34a) 70%, white));
+  --kb-warning: var(--kb-theme-dark-warning,
+                    color-mix(in srgb, var(--kb-theme-warning, #d97706) 75%, white));
+
+  --kb-danger-subtle:  color-mix(in srgb, var(--kb-danger) 18%, var(--kb-bg));
+  --kb-success-subtle: color-mix(in srgb, var(--kb-success) 18%, var(--kb-bg));
+  --kb-warning-subtle: color-mix(in srgb, var(--kb-warning) 18%, var(--kb-bg));
+}
+
+/* ── Native controls ─────────────────────────────────────────── */
+/* @tailwindcss/forms writes a white background and a blue ring into the
+   inputs: here they take the tokens, one notch more specific than its rules. */
+@layer base {
+  html {
+    background: var(--kb-bg);
+    color: var(--kb-text);
+  }
+  :root :is(input, textarea, select):not([type='checkbox'], [type='radio'], [type='range'],
+                                         [type='color'], [type='file']) {
+    background-color: var(--kb-bg);
+    border-color: var(--kb-border-input);
+    color: var(--kb-text);
+  }
+  :root :is(input, textarea, select)::placeholder {
+    color: var(--kb-text-subtle);
+  }
+  :root :is(input, textarea, select):focus {
+    --tw-ring-color: var(--kb-accent);
+    --tw-ring-offset-color: var(--kb-bg);
+    border-color: var(--kb-accent);
+  }
+  :root :is([type='checkbox'], [type='radio']) {
+    background-color: var(--kb-bg);
+    border-color: var(--kb-border-input);
+    color: var(--kb-accent);
+  }
+  :root :is([type='checkbox'], [type='radio']):checked {
+    background-color: currentColor;
+    border-color: transparent;
+  }
 }
 
 /* ── Shared component classes ───────────────────────────────── */
@@ -77,18 +171,18 @@
     @apply bg-brand text-white hover:bg-brand-hover;
   }
   .btn-secondary {
-    @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
+    @apply border border-[var(--kb-border-input)] bg-[var(--kb-bg)] text-[var(--kb-text)] hover:bg-[var(--kb-surface-hover)];
   }
   .btn-danger {
     @apply bg-danger text-white hover:opacity-90;
   }
 
   .card {
-    @apply rounded-card border border-gray-200 bg-white p-6 shadow-card;
+    @apply rounded-card border border-[var(--kb-border)] bg-[var(--kb-bg)] p-6 shadow-card;
   }
 
   .input {
-    @apply w-full rounded-btn border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand;
+    @apply w-full rounded-btn border border-[var(--kb-border-input)] px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand;
   }
   .input-error {
     @apply border-danger focus:border-danger focus:ring-danger;
@@ -98,13 +192,13 @@
     @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
   }
   .badge-success {
-    @apply bg-green-100 text-green-800;
+    @apply bg-[var(--kb-success-subtle)] text-success;
   }
   .badge-danger {
-    @apply bg-red-100 text-red-800;
+    @apply bg-[var(--kb-danger-subtle)] text-danger;
   }
   .badge-neutral {
-    @apply bg-gray-100 text-gray-700;
+    @apply bg-[var(--kb-surface-hover)] text-[var(--kb-text)];
   }
 }
 

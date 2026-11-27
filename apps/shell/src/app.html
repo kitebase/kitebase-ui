@@ -3,6 +3,10 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!-- The palette before the first paint: the key is the one chrome/layout.svelte.ts writes -->
+		<script>
+			try { if (localStorage.getItem('kb.chrome.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

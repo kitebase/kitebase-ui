@@ -42,8 +42,8 @@
     />
   {:else}
     <!-- No loader in context: say so rather than fail on it. -->
-    <div class="flex h-full items-center justify-center text-sm text-gray-400">
-      no plugin loader for <code class="mx-1 rounded bg-gray-100 px-1">{view.component}</code>
+    <div class="flex h-full items-center justify-center text-sm text-kb-text-subtle">
+      no plugin loader for <code class="mx-1 rounded bg-kb-surface-hover px-1">{view.component}</code>
     </div>
   {/if}
 
@@ -66,7 +66,7 @@
   />
 
 {:else}
-  <div class="flex h-full items-center justify-center text-sm text-gray-400">
-    view type <code class="mx-1 rounded bg-gray-100 px-1">{view.type}</code> not yet implemented
+  <div class="flex h-full items-center justify-center text-sm text-kb-text-subtle">
+    view type <code class="mx-1 rounded bg-kb-surface-hover px-1">{view.type}</code> not yet implemented
   </div>
 {/if}

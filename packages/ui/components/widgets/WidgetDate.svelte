@@ -107,11 +107,11 @@
   const segClass =
     'rounded px-0.5 text-sm tabular-nums caret-transparent ' +
     'focus:bg-brand focus:text-white focus:outline-none ' +
-    'data-[placeholder]:text-gray-400';
+    'data-[placeholder]:text-kb-text-subtle';
 
   const dayClass =
     'flex h-8 w-8 items-center justify-center rounded-md text-sm ' +
-    'hover:bg-gray-100 ' +
+    'hover:bg-kb-surface-hover ' +
     'data-[selected]:bg-brand data-[selected]:text-white ' +
     'data-[disabled]:opacity-30 data-[disabled]:pointer-events-none ' +
     'data-[outside-month]:opacity-40 ' +
@@ -119,7 +119,7 @@
 </script>
 
 {#if readonly}
-  <span class="block text-sm text-gray-700 py-2">{displayValue}</span>
+  <span class="block text-sm text-kb-text py-2">{displayValue}</span>
 
 {:else}
   <DatePicker.Root
@@ -138,7 +138,7 @@
         {#snippet children({ segments })}
           {#each segments as { part, value: segVal }}
             {#if part === 'literal'}
-              <span class="select-none text-gray-400">{segVal}</span>
+              <span class="select-none text-kb-text-subtle">{segVal}</span>
             {:else}
               <DatePicker.Segment {part} class={segClass}>{segVal}</DatePicker.Segment>
             {/if}
@@ -149,7 +149,7 @@
       <!-- Tab skips it: the keyboard opens the calendar with F4 -->
       <DatePicker.Trigger
         tabindex={-1}
-        class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand
+        class="absolute right-2 top-1/2 -translate-y-1/2 text-kb-text-subtle hover:text-brand
                focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-1 rounded"
         aria-label="Apri calendario"
       >
@@ -181,21 +181,21 @@
 
     <DatePicker.Portal>
       <DatePicker.Content
-        class="z-50 mt-1 rounded-xl border border-gray-200 bg-white p-3 shadow-lg"
+        class="z-50 mt-1 rounded-xl border border-kb-border bg-kb-bg p-3 shadow-lg"
       >
         <DatePicker.Calendar>
           {#snippet children({ months, weekdays })}
             <DatePicker.Header class="mb-2 flex items-center justify-between">
-              <DatePicker.PrevButton class="rounded p-1 hover:bg-gray-100">←</DatePicker.PrevButton>
+              <DatePicker.PrevButton class="rounded p-1 hover:bg-kb-surface-hover">←</DatePicker.PrevButton>
               <DatePicker.Heading class="text-sm font-semibold" />
-              <DatePicker.NextButton class="rounded p-1 hover:bg-gray-100">→</DatePicker.NextButton>
+              <DatePicker.NextButton class="rounded p-1 hover:bg-kb-surface-hover">→</DatePicker.NextButton>
             </DatePicker.Header>
             {#each months as month}
               <DatePicker.Grid class="w-full">
                 <DatePicker.GridHead>
                   <DatePicker.GridRow class="flex">
                     {#each weekdays as day}
-                      <DatePicker.HeadCell class="w-8 text-center text-xs font-medium text-gray-400">
+                      <DatePicker.HeadCell class="w-8 text-center text-xs font-medium text-kb-text-subtle">
                         {day.slice(0, 2)}
                       </DatePicker.HeadCell>
                     {/each}

@@ -70,7 +70,7 @@
 
 <div class="h-full w-full overflow-hidden">
   {#if loading}
-    <div class="flex h-full items-center justify-center gap-2 text-sm text-gray-500">
+    <div class="flex h-full items-center justify-center gap-2 text-sm text-kb-text-muted">
       <div
         class="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent"
       ></div>
@@ -78,7 +78,7 @@
     </div>
   {:else if error}
     <div class="flex h-full items-center justify-center p-4">
-      <div class="rounded border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <div class="rounded border border-danger/30 bg-kb-danger-subtle p-4 text-sm text-danger">
         <strong>Error:</strong>
         {error}
       </div>

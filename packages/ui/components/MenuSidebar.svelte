@@ -173,8 +173,8 @@
       <div>
         <button
           type="button"
-          class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-gray-700 hover:bg-gray-100"
-          class:bg-gray-100={activeId === node.id}
+          class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-kb-text hover:bg-kb-surface-hover"
+          class:bg-kb-surface-hover={activeId === node.id}
           class:font-medium={isGroup}
           class:opacity-60={running === node.id}
           style="padding-left: {8 + depth * 14}px"
@@ -182,7 +182,7 @@
           onclick={() => (isGroup ? toggle(node.id) : open(node))}
         >
           {#if Icon}
-            <Icon size={15} class="shrink-0 text-gray-500" />
+            <Icon size={15} class="shrink-0 text-kb-text-muted" />
           {/if}
           <span class="truncate">{node.label}</span>
         </button>

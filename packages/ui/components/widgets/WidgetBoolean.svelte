@@ -17,11 +17,11 @@
 
 {#if readonly}
   <span
-    class="inline-flex items-center gap-1.5 text-sm text-gray-700"
+    class="inline-flex items-center gap-1.5 text-sm text-kb-text"
     aria-label={field.label ?? field.name}
   >
     <span
-      class="inline-block h-4 w-4 rounded-sm border {checked ? 'border-brand bg-brand' : 'border-gray-300 bg-white'}"
+      class="inline-block h-4 w-4 rounded-sm border {checked ? 'border-brand bg-brand' : 'border-kb-border-input bg-kb-bg'}"
     ></span>
     {checked ? 'Sì' : 'No'}
   </span>
@@ -31,12 +31,12 @@
     checked={checked}
     onCheckedChange={(v) => { onchange(v); onblur?.(); }}
     class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors
-           bg-gray-300 data-[state=checked]:bg-brand
+           bg-kb-border-input data-[state=checked]:bg-brand
            focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-1"
     aria-label={field.label ?? field.name}
   >
     <Switch.Thumb
-      class="block h-4 w-4 translate-x-1 rounded-full bg-white shadow transition-transform
+      class="block h-4 w-4 translate-x-1 rounded-full bg-kb-bg shadow transition-transform
              data-[state=checked]:translate-x-6"
     />
   </Switch.Root>

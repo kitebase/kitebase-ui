@@ -3,11 +3,13 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { authStore } from '$kitebase/auth/store.svelte';
+  import { iconOf } from '$kitebase/auth/host';
+  import { layout } from '$kitebase/chrome/layout.svelte';
 
   // The app's name and texts, from /info: readable before signing in.
   const title = $derived(authStore.client?.title || 'Kitebase');
   const signin = $derived(authStore.client?.signin ?? {});
-  const icon = $derived(authStore.client?.icon ?? null);
+  const icon = $derived(iconOf(authStore.client, layout.dark));
 
   let username = $state('');
   let password = $state('');
@@ -30,19 +32,19 @@
 </script>
 
 {#if showForm}
-  <div class="flex min-h-screen items-center justify-center bg-gray-50">
-    <div class="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
+  <div class="flex min-h-screen items-center justify-center bg-kb-surface">
+    <div class="w-full max-w-sm rounded-lg border border-kb-border bg-kb-bg p-8 shadow-sm">
       {#if icon}
         <img src={icon} alt="" class="mb-4 h-12 w-auto max-w-full" />
       {/if}
-      <h1 class="text-2xl font-semibold text-gray-900" class:mb-6={!signin.subtitle}>{title}</h1>
+      <h1 class="text-2xl font-semibold text-kb-text-strong" class:mb-6={!signin.subtitle}>{title}</h1>
       {#if signin.subtitle}
-        <p class="mb-6 text-sm text-gray-500">{signin.subtitle}</p>
+        <p class="mb-6 text-sm text-kb-text-muted">{signin.subtitle}</p>
       {/if}
 
       <form onsubmit={handleSubmit} class="space-y-4">
         <div>
-          <label for="username" class="mb-1 block text-sm font-medium text-gray-700">Username</label>
+          <label for="username" class="mb-1 block text-sm font-medium text-kb-text">Username</label>
           <input
             id="username"
             type="text"
@@ -54,7 +56,7 @@
         </div>
 
         <div>
-          <label for="password" class="mb-1 block text-sm font-medium text-gray-700">Password</label>
+          <label for="password" class="mb-1 block text-sm font-medium text-kb-text">Password</label>
           <input
             id="password"
             type="password"
@@ -66,7 +68,7 @@
         </div>
 
         {#if authStore.error}
-          <p class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">{authStore.error}</p>
+          <p class="rounded-md bg-kb-danger-subtle px-3 py-2 text-sm text-danger">{authStore.error}</p>
         {/if}
 
         <button
@@ -79,7 +81,7 @@
       </form>
 
       {#if signin.hint}
-        <p class="mt-6 rounded-md bg-gray-50 px-3 py-2 text-xs text-gray-500">{signin.hint}</p>
+        <p class="mt-6 rounded-md bg-kb-surface px-3 py-2 text-xs text-kb-text-muted">{signin.hint}</p>
       {/if}
     </div>
   </div>

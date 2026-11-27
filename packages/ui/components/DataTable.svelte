@@ -12,6 +12,7 @@
    */
   import { untrack } from 'svelte';
   import 'tabulator-tables/dist/css/tabulator.min.css';
+  import '../tabulator/tabulator-theme.css';
   import { KitebaseTable } from '../tabulator/KitebaseTable';
   import type { ColumnDef, SortDef, CellInfo } from '../tabulator/KitebaseTable';
 
@@ -391,7 +392,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #9ca3af;
+    color: var(--kb-text-subtle);
     font-size: 0.875rem;
     padding: 2rem;
   }

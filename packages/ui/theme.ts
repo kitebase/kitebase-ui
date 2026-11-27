@@ -1,28 +1,35 @@
 /**
- * The app's theme on the page: `client.theme` from /info sets the tokens
- * theme.css defines (theme.css says which, and what follows from them).
+ * The app's theme on the page: `client.theme` from /info, written on <html>
+ * as --kb-theme-<key> and --kb-theme-dark-<key>, which theme.css turns into
+ * the tokens of each palette.
  */
 
-/** The keys of `client.theme`, each the token it sets. */
-export interface Theme {
-  font?: string;
+/** The colours a palette can declare. */
+export interface ThemeColors {
   accent?: string;
   danger?: string;
   success?: string;
   warning?: string;
 }
 
-const THEME_KEYS: (keyof Theme)[] = ['font', 'accent', 'danger', 'success', 'warning'];
+/** `client.theme`: a font family, the light colours, the dark ones. */
+export interface Theme extends ThemeColors {
+  font?: string;
+  dark?: ThemeColors;
+}
 
-/**
- * Sets the theme's tokens on <html>, where theme.css defines them: what is
- * derived from them there (the accent's shades) follows. A key the theme
- * does not carry goes back to the default.
- */
+const COLORS: (keyof ThemeColors)[] = ['accent', 'danger', 'success', 'warning'];
+
+function set(root: HTMLElement, name: string, value: string | undefined) {
+  if (value) root.style.setProperty(name, value);
+  else root.style.removeProperty(name);
+}
+
+/** Writes what the theme declares and clears the rest: undeclared is the default. */
 export function applyTheme(theme: Theme | undefined, root: HTMLElement = document.documentElement) {
-  for (const key of THEME_KEYS) {
-    const value = theme?.[key];
-    if (value) root.style.setProperty(`--kb-${key}`, value);
-    else root.style.removeProperty(`--kb-${key}`);
+  set(root, '--kb-theme-font', theme?.font);
+  for (const key of COLORS) {
+    set(root, `--kb-theme-${key}`, theme?.[key]);
+    set(root, `--kb-theme-dark-${key}`, theme?.dark?.[key]);
   }
 }

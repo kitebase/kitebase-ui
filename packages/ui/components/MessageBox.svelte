@@ -10,8 +10,8 @@
 
   // Variant → icon colour + title colour
   const variantStyle: Record<string, { icon: string; title: string }> = {
-    info:    { icon: 'text-brand',   title: 'text-gray-900' },
-    warning: { icon: 'text-warning', title: 'text-gray-900' },
+    info:    { icon: 'text-brand',   title: 'text-kb-text-strong' },
+    warning: { icon: 'text-warning', title: 'text-kb-text-strong' },
     error:   { icon: 'text-danger',  title: 'text-danger'   },
     danger:  { icon: 'text-danger',  title: 'text-danger'   },
   };
@@ -42,7 +42,7 @@
 
       <Dialog.Content
         class="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2
-               rounded-xl bg-white shadow-xl focus:outline-none"
+               rounded-xl bg-kb-bg shadow-xl focus:outline-none"
         interactOutsideBehavior={active.modal ? 'ignore' : 'close'}
         onEscapeKeydown={active.modal ? (e) => e.preventDefault() : undefined}
       >
@@ -80,7 +80,7 @@
             {#if active.message}
               <!-- pre-line: a message of several lines (the outcome of an operation,
                    one line each) keeps its line breaks -->
-              <Dialog.Description class="mt-0.5 whitespace-pre-line text-sm text-gray-600">
+              <Dialog.Description class="mt-0.5 whitespace-pre-line text-sm text-kb-text">
                 {active.message}
               </Dialog.Description>
             {/if}
@@ -110,7 +110,7 @@
           <div class="px-5 pb-3">
             <details class="group">
               <summary class="flex cursor-pointer list-none items-center gap-1
-                              text-xs text-gray-400 select-none hover:text-gray-600">
+                              text-xs text-kb-text-subtle select-none hover:text-kb-text">
                 <svg class="h-3 w-3 transition-transform group-open:rotate-90"
                      fill="currentColor" viewBox="0 0 20 20">
                   <path d="M6 6l8 4-8 4V6z"/>
@@ -136,7 +136,7 @@
         {/if}
 
         <!-- ── Buttons ─────────────────────────────────────────────────── -->
-        <div class="flex justify-end gap-2 border-t border-gray-100 px-5 py-3">
+        <div class="flex justify-end gap-2 border-t border-kb-border px-5 py-3">
           {#each active.buttons as btn (btn.label)}
             <button
               type="button"
