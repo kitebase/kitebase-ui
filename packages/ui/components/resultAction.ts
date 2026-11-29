@@ -28,6 +28,11 @@
  *       answers, and the answer is applied with these same rules. With
  *       `multiple` the picker takes several, each is sent on its own, and one
  *       box says how many went and why the others did not
+ *   {action: 'pick', table, page?, key?, param?, title?, then}    → a row to choose:
+ *       the list of `page` (`{table}_list` when missing) opened as a picker on
+ *       the stack, with its search and filters; the chosen row's `key` (`id`)
+ *       is merged into `then.params` as `param` (`key`), and `then` is applied
+ *       with these same rules. Closed without a choice, the chain ends
  *   {action: 'open_form', page, draft, title?}                   → a new document
  *       the server prepared (a sheet, a duplicate), open in its form to be
  *       finished; saved, the view refreshes it. With `id` instead of `draft`,
@@ -49,6 +54,7 @@ import { _, _t } from '../i18n';
 import PanelPage from './PanelPage.svelte';
 import FormStepPage from './FormStepPage.svelte';
 import DataFormView from './DataFormView.svelte';
+import FKPickerView from './FKPickerView.svelte';
 import { formDialog } from './formDialog.svelte';
 import { callJudged, presentOutcome } from './flow';
 import type { FormDescriptor } from './dataform.types';
@@ -162,6 +168,23 @@ async function applyBody(body: Payload, ctx: ResultContext, fallback?: string): 
             ctx.stack.push(FormStepPage, { view, values, title }, resolve));
       if (!answer || typeof answer !== 'object') return;
       await applyBody({ ...then, params: { ...((then.params ?? {}) as Payload), ...(answer as Payload) } }, ctx);
+      return;
+    }
+
+    case 'pick': {
+      const table = body.table;
+      const then = body.then as Payload | undefined;
+      if (typeof table !== 'string' || !then) return;
+      const page = typeof body.page === 'string' ? body.page : `${table.toLowerCase()}_list`;
+      const key = typeof body.key === 'string' ? body.key : 'id';
+      const param = typeof body.param === 'string' ? body.param : key;
+      const row = await new Promise<unknown>((resolve) =>
+        ctx.stack.push(FKPickerView, {
+          table, page, title: (body.title as string | undefined) ?? ctx.title,
+        }, resolve));
+      const value = row && typeof row === 'object' ? (row as Payload)[key] : undefined;
+      if (value === undefined || value === null) return;
+      await applyBody({ ...then, params: { ...((then.params ?? {}) as Payload), [param]: value } }, ctx);
       return;
     }
 
