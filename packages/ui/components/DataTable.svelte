@@ -44,13 +44,13 @@
     onRowsMoved = undefined as ((ids: unknown[]) => void) | undefined,
     onRowMoveKey = undefined as ((id: unknown, delta: -1 | 1) => void) | undefined,
     onReady = undefined as (() => void) | undefined,
-    onNavAdd = undefined as (() => void) | undefined,
-    onNavEdit = undefined as (() => void) | undefined,
-    onNavDelete = undefined as (() => void) | undefined,
-    onNavCommands = undefined as (() => void) | undefined,
-    onNavRefresh = undefined as (() => void) | undefined,
-    onNavExport = undefined as (() => void) | undefined,
-    onNavPrint = undefined as (() => void) | undefined,
+    onNavAdd = undefined as (() => unknown) | undefined,
+    onNavEdit = undefined as (() => unknown) | undefined,
+    onNavDelete = undefined as (() => unknown) | undefined,
+    onNavCommands = undefined as (() => unknown) | undefined,
+    onNavRefresh = undefined as (() => unknown) | undefined,
+    onNavExport = undefined as (() => unknown) | undefined,
+    onNavPrint = undefined as (() => unknown) | undefined,
     onNavCancel = undefined as (() => void) | undefined,
   }: {
     data?: any[];
@@ -79,13 +79,13 @@
     onRowsMoved?: (ids: unknown[]) => void;
     onRowMoveKey?: (id: unknown, delta: -1 | 1) => void;
     onReady?: () => void;
-    onNavAdd?: () => void;
-    onNavEdit?: () => void;
-    onNavDelete?: () => void;
-    onNavCommands?: () => void;
-    onNavRefresh?: () => void;
-    onNavExport?: () => void;
-    onNavPrint?: () => void;
+    onNavAdd?: () => unknown;
+    onNavEdit?: () => unknown;
+    onNavDelete?: () => unknown;
+    onNavCommands?: () => unknown;
+    onNavRefresh?: () => unknown;
+    onNavExport?: () => unknown;
+    onNavPrint?: () => unknown;
     onNavCancel?: () => void;
   } = $props();
 

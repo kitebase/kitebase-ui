@@ -882,7 +882,8 @@
 
   // ── Export ─────────────────────────────────────────────────────────────────
   // F7 runs it only where the button is there to be seen.
-  const exportShown = $derived(visibleButtons(navigatorConfig).has('export'));
+  const navShown = $derived(visibleButtons(navigatorConfig));
+  const exportShown = $derived(navShown.has('export'));
 
   /**
    * The rows an operation on "what you see" works on, as ids in the order on
@@ -1317,6 +1318,44 @@
     }
   }
 
+  // ── The navigator's keys ───────────────────────────────────────────────────
+  // A key is the button it stands for: where the button is not there to be
+  // seen (a read-only list, a gesture the server took away for lack of the
+  // permission) the key does nothing and is left to the browser. `false`
+  // says so to the grid (KitebaseTable._fire).
+  function gesture(id: string, run: () => unknown): () => boolean {
+    return () => {
+      if (!navShown.has(id)) return false;
+      run();
+      return true;
+    };
+  }
+  const keyAdd    = gesture('add', () => handleNavAdd());
+  const keyEdit   = gesture('edit', () => handleNavEdit());
+  const keyDelete = gesture('delete', () => handleNavDelete());
+  const keyExport = gesture('export', () => handleExport());
+
+  /** F5: the view's `print` command, as its button would run it; else a reload. */
+  function keyPrint(): boolean {
+    const cmd = ((navigatorConfig?.commands ?? []) as CommandItem[]).find(c => c.id === 'print');
+    if (!cmd || !commandRuns(cmd)) return false;
+    handleNavCommand(cmd);
+    return true;
+  }
+
+  /** Space with no ticks to toggle: the [⚡] menu. */
+  let navigatorRef = $state<{ openCommands: () => boolean } | null>(null);
+  function keyCommands(): boolean {
+    return navigatorRef?.openCommands() ?? false;
+  }
+
+  /** Whether a command can run now: its scope, and its `when` on the row in hand. */
+  function commandRuns(cmd: CommandItem): boolean {
+    if (cmd.scope === 'row' && _activeRowData == null) return false;
+    if (cmd.scope === 'selection' && selectedCount === 0) return false;
+    return commandApplies(cmd.when, _activeRowData);
+  }
+
   // A command's `key` runs it while this view has the focus — the menu shows
   // "(A)" and the hand learns it. Only a bare letter, and never while typing:
   // an input, a modifier, or another view on screen are all not this. The
@@ -1327,10 +1366,7 @@
     if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
     const commands = (navigatorConfig?.commands ?? []) as CommandItem[];
     const cmd = commands.find(c => c.key && String(c.key).toLowerCase() === e.key.toLowerCase());
-    if (!cmd) return;
-    if (cmd.scope === 'row' && _activeRowData == null) return;
-    if (cmd.scope === 'selection' && selectedCount === 0) return;
-    if (!commandApplies(cmd.when, _activeRowData)) return;
+    if (!cmd || !commandRuns(cmd)) return;
     e.preventDefault();
     e.stopPropagation();
     handleNavCommand(cmd);
@@ -1457,6 +1493,7 @@
   <!-- ── Navigator (shown when navigator config present or default browser mode) -->
   {#if showNavigator}
     <DataViewNavigator
+      bind:this={navigatorRef}
       config={navigatorConfig}
       {filterMode}
       {selectMode}
@@ -1586,10 +1623,12 @@
         onRowsMoved={(ids) => onEvent?.('rows_moved', ids)}
         onRowMoveKey={handleRowMoveKey}
         onReady={() => { tabulatorReady = true; syncCards(); }}
-        onNavAdd={handleNavAdd}
-        onNavEdit={handleNavEdit}
-        onNavDelete={handleNavDelete}
-        onNavExport={handleExport}
+        onNavAdd={keyAdd}
+        onNavEdit={keyEdit}
+        onNavDelete={keyDelete}
+        onNavExport={keyExport}
+        onNavPrint={keyPrint}
+        onNavCommands={keyCommands}
         onNavRefresh={reloadData}
         onNavCancel={navigatorMode === 'lookup' ? handleNavLookupCancel : undefined}
       />

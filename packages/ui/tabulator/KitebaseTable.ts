@@ -342,6 +342,16 @@ export class KitebaseTable {
     this.config.onRowClick?.(row.getData());
   }
 
+  /**
+   * Run a navigator gesture for a key, and keep the key only if it ran: with
+   * no callback, or one that answers `false` (the button is not there to be
+   * seen), the browser does what it always does with that key.
+   */
+  private _fire(e: KeyboardEvent, action: (() => unknown) | undefined) {
+    if (!action || action() === false) return;
+    e.preventDefault();
+  }
+
   private _handleKeyNav(e: KeyboardEvent) {
     if (!this.table) return;
 
@@ -360,22 +370,19 @@ export class KitebaseTable {
     if (!inInput) {
       // Ins / + → Add
       if ((e.key === 'Insert' || e.key === '+') && !e.ctrlKey && !e.altKey) {
-        e.preventDefault();
-        this.config.onNavAdd?.();
+        this._fire(e, this.config.onNavAdd);
         return;
       }
 
       // Del / - → Delete
       if ((e.key === 'Delete' || e.key === '-') && !e.ctrlKey && !e.altKey && this._activeRow) {
-        e.preventDefault();
-        this.config.onNavDelete?.();
+        this._fire(e, this.config.onNavDelete);
         return;
       }
 
       // Ctrl+Enter → Edit (always, regardless of mode)
       if (e.key === 'Enter' && e.ctrlKey && this._activeRow) {
-        e.preventDefault();
-        this.config.onNavEdit?.();
+        this._fire(e, this.config.onNavEdit);
         return;
       }
 
@@ -388,33 +395,30 @@ export class KitebaseTable {
 
       // Space — toggle checkbox if selection mode, else open commands menu
       if (e.key === ' ') {
-        e.preventDefault();
         if (this.config.selectable && this._activeRow) {
+          e.preventDefault();
           this._activeRow.toggleSelect();
         } else {
-          this.config.onNavCommands?.();
+          this._fire(e, this.config.onNavCommands);
         }
         return;
       }
 
       // F5 → Print
       if (e.key === 'F5') {
-        e.preventDefault();
-        this.config.onNavPrint?.();
+        this._fire(e, this.config.onNavPrint);
         return;
       }
 
       // F6 → Refresh
       if (e.key === 'F6') {
-        e.preventDefault();
-        this.config.onNavRefresh?.();
+        this._fire(e, this.config.onNavRefresh);
         return;
       }
 
       // F7 → Export
       if (e.key === 'F7') {
-        e.preventDefault();
-        this.config.onNavExport?.();
+        this._fire(e, this.config.onNavExport);
         return;
       }
 

@@ -22,7 +22,7 @@
     ChevronDown, SquareCheckBig, Zap, ArrowUpDown,
     Table2, LayoutGrid, ListTree, Kanban,
   } from '@lucide/svelte';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type { NavigatorConfig, CommandItem } from './dataview.types';
   import { commandLabel } from './dataview.types';
   import { visibleButtons } from './navigator.visibility';
@@ -154,6 +154,27 @@
   const commands = $derived(declared.filter(c => commandApplies(c.when, activeRow)));
   const toolbarCmds = $derived(commands.filter(c => c.toolbar));
   let commandsOpen = $state(false);
+  let commandsMenu = $state<HTMLElement | null>(null);
+
+  /**
+   * Open the [⚡] menu from the keyboard (Space on the grid), with the focus on
+   * its first command that can run. False when the view declares none, so the
+   * key stays the browser's.
+   */
+  export function openCommands(): boolean {
+    if (declared.length === 0) return false;
+    commandsOpen = true;
+    tick().then(() => commandsMenu?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus());
+    return true;
+  }
+
+  /** Escape closes the menu and nothing else: the frame under it stays. */
+  function menuKey(e: KeyboardEvent) {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    commandsOpen = false;
+  }
 
   function cmdDisabled(cmd: CommandItem): boolean {
     if (runningCommands.has(cmd.id)) return true;
@@ -283,7 +304,8 @@
           <Zap size={14} />
         </button>
         {#if commandsOpen}
-          <div class="kb-nav-loadmore-menu" role="menu">
+          <div class="kb-nav-loadmore-menu" role="menu" tabindex="-1"
+               bind:this={commandsMenu} onkeydown={menuKey}>
             {#each commands as cmd (cmd.id)}
               <button class="kb-nav-menu-item" role="menuitem"
                 disabled={cmdDisabled(cmd)}

@@ -70,13 +70,15 @@ export interface KitebaseTableConfig {
   keepSelection?: boolean;
   onRowsMoved?: (ids: unknown[]) => void;
   onRowMoveKey?: (id: unknown, delta: -1 | 1) => void;
-  // Navigator action callbacks — fired by keyboard shortcuts
-  onNavAdd?: () => void;
-  onNavEdit?: () => void;
-  onNavDelete?: () => void;
-  onNavCommands?: () => void;
-  onNavRefresh?: () => void;
-  onNavExport?: () => void;
-  onNavPrint?: () => void;
+  // Navigator action callbacks — fired by keyboard shortcuts. One that is
+  // missing, or that answers `false`, leaves the key to the browser: F5 then
+  // reloads the page as it does everywhere else.
+  onNavAdd?: () => unknown;
+  onNavEdit?: () => unknown;
+  onNavDelete?: () => unknown;
+  onNavCommands?: () => unknown;
+  onNavRefresh?: () => unknown;
+  onNavExport?: () => unknown;
+  onNavPrint?: () => unknown;
   onNavCancel?: () => void;
 }
