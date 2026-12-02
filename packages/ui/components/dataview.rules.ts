@@ -24,7 +24,8 @@ export type RuleOperator =
   | 'between' | 'in' | 'has'
   | 'any_of' | 'all_of' | 'none_of'
   | 'istrue' | 'isfalse'
-  | 'empty' | 'notempty';
+  | 'empty' | 'notempty'
+  | 'period';
 
 /** How many values the operator needs — drives both the widget and completeness. */
 export type ValueArity = 'none' | 'one' | 'two' | 'many';
@@ -36,7 +37,24 @@ export const OPERATOR_ARITY: Record<RuleOperator, ValueArity> = {
   any_of: 'many', all_of: 'many', none_of: 'many',
   istrue: 'none', isfalse: 'none',
   empty: 'none', notempty: 'none',
+  period: 'one',
 };
+
+/**
+ * The periods `period` takes, relative to today: the server reads them when
+ * the query runs (querybuilder.PERIODS), with the organisation's today and
+ * the first day of the week its config declares. English keys, run through `_()`.
+ */
+export const PERIODS: Array<{ value: string; label: string }> = [
+  { value: 'today', label: 'Today' },
+  { value: 'yesterday', label: 'Yesterday' },
+  { value: 'this_week', label: 'This week' },
+  { value: 'last_week', label: 'Last week' },
+  { value: 'this_month', label: 'This month' },
+  { value: 'last_month', label: 'Last month' },
+  { value: 'this_year', label: 'This year' },
+  { value: 'last_year', label: 'Last year' },
+];
 
 /**
  * Operators offered per primitive type. A schema type may override this list
@@ -56,8 +74,8 @@ export const OPERATOR_ARITY: Record<RuleOperator, ValueArity> = {
 export const OPERATORS_BY_PRIMITIVE: Record<string, RuleOperator[]> = {
   string: ['contains', 'startswith', 'eq', 'ne', 'in', 'empty', 'notempty'],
   number: ['eq', 'ne', 'gt', 'ge', 'lt', 'le', 'between', 'in', 'empty', 'notempty'],
-  date: ['eq', 'lt', 'gt', 'between', 'empty', 'notempty'],
-  datetime: ['eq', 'lt', 'gt', 'between', 'empty', 'notempty'],
+  date: ['eq', 'lt', 'gt', 'between', 'period', 'empty', 'notempty'],
+  datetime: ['eq', 'lt', 'gt', 'between', 'period', 'empty', 'notempty'],
   time: ['eq', 'lt', 'gt', 'between', 'empty', 'notempty'],
   // A boolean asks one question with three answers — true, false, and not
   // asking — and an operator pair can only say two of them. `is` with a
@@ -99,6 +117,7 @@ export const OPERATOR_WORD: Record<RuleOperator, string> = {
   any_of: 'has any of', all_of: 'has all of', none_of: 'has none of',
   istrue: 'is true', isfalse: 'is false',
   empty: 'is empty', notempty: 'is not empty',
+  period: 'in the period',
 };
 
 const OPERATOR_SYMBOL: Partial<Record<RuleOperator, string>> = {

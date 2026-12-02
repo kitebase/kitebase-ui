@@ -75,6 +75,13 @@
     // The rule editor: a deliberate act, so a button rather than a gesture.
     rulesActive = false,
     onOpenRules = undefined as (() => void) | undefined,
+    // Prepared filters: offered by the funnel, the one in force shown as a
+    // chip beside the search, which opens it again or takes it off.
+    presets = [] as Array<{ id: string; label?: string; form?: unknown }>,
+    activePreset = null as string | null,
+    presetText = '',
+    onPreset = undefined as ((id: string) => void) | undefined,
+    onClearPreset = undefined as (() => void) | undefined,
     // The renderers the view switches between (`allow_views`); shown from two.
     views = [] as string[],
     activeView = 'table',
@@ -116,6 +123,11 @@
     onSearch?: (text: string) => void;
     rulesActive?: boolean;
     onOpenRules?: () => void;
+    presets?: Array<{ id: string; label?: string; form?: unknown }>;
+    activePreset?: string | null;
+    presetText?: string;
+    onPreset?: (id: string) => void;
+    onClearPreset?: () => void;
     views?: string[];
     activeView?: string;
     onViewChange?: (type: string) => void;
@@ -187,6 +199,18 @@
     return cmd.key ? `${name} (${String(cmd.key).toUpperCase()})` : name;
   }
 
+  // ── Prepared filters ───────────────────────────────────────────────────────
+  // With presets the funnel opens a menu: the presets first, the everyday
+  // choice, then the rule editor. Without, it opens the editor as always.
+  let presetsOpen = $state(false);
+
+  function presetMenuKey(e: KeyboardEvent) {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    presetsOpen = false;
+  }
+
   // ── Row-active state ───────────────────────────────────────────────────────
 
   const hasRow = $derived(activeRowId != null);
@@ -254,6 +278,9 @@
 {/if}
 {#if commandsOpen}
   <div class="kb-nav-overlay" role="presentation" onclick={() => (commandsOpen = false)}></div>
+{/if}
+{#if presetsOpen}
+  <div class="kb-nav-overlay" role="presentation" onclick={() => (presetsOpen = false)}></div>
 {/if}
 
 <div class="kb-navigator">
@@ -387,7 +414,38 @@
     <!-- The rule editor, and the funnel belongs to it: this is the filter that
          chooses which rows exist for the view at all, while the one beside it
          refines what is already loaded. It stays lit while a filter is in force. -->
-    {#if onOpenRules && isVisible('search')}
+    {#if onOpenRules && isVisible('search') && presets.length > 0}
+      <div class="kb-nav-loadmore-wrap">
+        <button
+          class="kb-nav-btn"
+          class:kb-nav-btn-active={rulesActive || !!activePreset}
+          title={_('Filters')}
+          aria-haspopup="menu"
+          aria-expanded={presetsOpen}
+          onclick={() => (presetsOpen = !presetsOpen)}
+        >
+          <Funnel size={14} />
+        </button>
+        {#if presetsOpen}
+          <div class="kb-nav-loadmore-menu" role="menu" tabindex="-1" onkeydown={presetMenuKey}>
+            {#each presets as p (p.id)}
+              <button class="kb-nav-menu-item kb-nav-preset-item" role="menuitemradio"
+                aria-checked={p.id === activePreset}
+                onclick={() => { presetsOpen = false; onPreset?.(p.id); }}>
+                <span class="kb-nav-preset-mark">{#if p.id === activePreset}<Check size={12} />{/if}</span>
+                {p.label ?? p.id}{#if p.form}&hellip;{/if}
+              </button>
+            {/each}
+            <div class="kb-nav-menu-sep" role="separator"></div>
+            <button class="kb-nav-menu-item kb-nav-preset-item" role="menuitem"
+              onclick={() => { presetsOpen = false; onOpenRules?.(); }}>
+              <span class="kb-nav-preset-mark"></span>
+              {_('Advanced search')}&hellip;
+            </button>
+          </div>
+        {/if}
+      </div>
+    {:else if onOpenRules && isVisible('search')}
       <button
         class="kb-nav-btn"
         class:kb-nav-btn-active={rulesActive}
@@ -473,6 +531,18 @@
 
   </div>
 
+  <!-- ── The preset in force: its name opens it again, the x takes it off ─ -->
+  {#if activePreset}
+    <div class="kb-nav-preset-chip">
+      <button class="kb-nav-preset-name" title={presetText}
+        onclick={() => onPreset?.(activePreset!)}>{presetText}</button>
+      <button class="kb-nav-preset-clear" title={_('Remove the filter')}
+        aria-label={_('Remove the filter')} onclick={onClearPreset}>
+        <X size={12} />
+      </button>
+    </div>
+  {/if}
+
   <!-- ── Quick search — elastic filler, no row of its own ───────────────── -->
   {#if searchable}
     <div class="kb-nav-search">
@@ -534,6 +604,49 @@
 </div>
 
 <style>
+  .kb-nav-preset-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .kb-nav-preset-mark {
+    display: inline-flex;
+    width: 12px;
+    flex-shrink: 0;
+  }
+  .kb-nav-preset-chip {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 20rem;
+    border: 1px solid var(--kb-accent-border);
+    border-radius: 999px;
+    background: var(--kb-accent-subtle);
+    color: var(--kb-text);
+    font-size: 0.75rem;
+    flex-shrink: 1;
+  }
+  .kb-nav-preset-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.1rem 0.25rem 0.1rem 0.6rem;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .kb-nav-preset-clear {
+    display: inline-flex;
+    padding: 0.15rem 0.4rem 0.15rem 0.15rem;
+    background: none;
+    border: none;
+    color: var(--kb-text-muted);
+    cursor: pointer;
+  }
+  .kb-nav-preset-clear:hover { color: var(--kb-text); }
+
   .kb-navigator {
     display: flex;
     align-items: center;

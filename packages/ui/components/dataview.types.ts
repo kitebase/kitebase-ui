@@ -7,6 +7,7 @@ import type { When } from './commandWhen';
  */
 
 import type { ColumnTone } from './tone';
+import type { Preset } from './dataview.presets';
 
 export interface ViewSource {
   model?: string;
@@ -138,6 +139,13 @@ export interface ViewDescriptor {
    * limit. `[{field: returned_on, op: empty}]`; joined by AND.
    */
   rules?: Array<{ field: string; op: string; value?: unknown }>;
+  /**
+   * Prepared filters, offered by the filter button: a name and the conditions
+   * it adds, with a form when it has parameters (dataview.presets.ts).
+   */
+  presets?: Preset[];
+  /** The preset in force when the view opens, by id. */
+  preset?: string;
   /** The renderers the toolbar switches between (`[table, cards]`); the view opens in `type`. */
   allow_views?: string[];
   /** What a card shows, by the key of a column of the view (`cards`, `kanban`). */

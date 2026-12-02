@@ -21,7 +21,7 @@
    * The lookup sends the typed text as the query's `search` key: which columns
    * it matches is the target table's own answer, resolved server-side.
    */
-  import { untrack, getContext } from 'svelte';
+  import { untrack, getContext, onDestroy } from 'svelte';
   import { _, _t } from '../../i18n';
   import { api } from '$kitebase/api/client';
   import { errorText } from '$kitebase/api/envelope';
@@ -389,8 +389,15 @@
     }
   }
 
+  // The blur is answered late, so that a click on the list lands first: by
+  // then the field may be gone (a dialog confirmed by that click), and its
+  // form with it.
+  let alive = true;
+  onDestroy(() => { alive = false; });
+
   function handleBlur() {
     setTimeout(() => {
+      if (!alive) return;
       open = false;
       highlighted = -1;
       // A Tab lookup still running owns the text: it sets it when it answers.

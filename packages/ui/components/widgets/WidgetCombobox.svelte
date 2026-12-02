@@ -65,6 +65,16 @@
     }
   }
 
+  // A choice that is not required can be taken back: the x, as on a lookup.
+  // An empty value is an answer of its own (a filter's "any period").
+  const clearable = $derived(!field.required && value != null && value !== '');
+
+  function clearValue() {
+    query = '';
+    onchange(null);
+    onblur?.();
+  }
+
   function handleInputBlur() {
     // Restore label if user blurred without selecting a valid choice
     query = selectedLabel;
@@ -94,6 +104,19 @@
         onkeydown={(e) => popupKeys(e, { open: () => (open = true) })}
         aria-label={field.label ?? field.name}
       />
+      {#if clearable}
+        <button
+          type="button"
+          tabindex="-1"
+          class="absolute right-8 top-1/2 -translate-y-1/2 p-1 text-kb-text-subtle hover:text-kb-text"
+          onmousedown={(e) => { e.preventDefault(); clearValue(); }}
+          aria-label={_('Clear selection')}
+        >
+          <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      {/if}
       <Combobox.Trigger
         tabindex={-1}
         class="absolute right-2 top-1/2 -translate-y-1/2 text-kb-text-subtle hover:text-kb-text"

@@ -51,6 +51,11 @@
   import { resolveContextToken } from './contextTokens';
   import { takeRestorable, remember } from './dataview.session';
   import RuleEditorView from './RuleEditorView.svelte';
+  import { formDialog } from './formDialog.svelte';
+  import {
+    presetConditions, presetDefaults, presetSummary, formFields,
+    type ActivePreset, type Preset,
+  } from './dataview.presets';
 
   // ── Types (re-exported for consumers) ─────────────────────────────────────
   export type {
@@ -93,6 +98,8 @@
     viewType?: string;
     /** The value the board shows its columns within (a pipeline). */
     boardWithin?: unknown;
+    /** The prepared filter in force; null when the user took it off. */
+    preset?: ActivePreset | null;
   }
 
   // ── Props ──────────────────────────────────────────────────────────────────
@@ -185,6 +192,16 @@
   // is not a state worth expressing, since the server ends every paginated
   // query with the key anyway.
   let userOrder = $state<OrderSpec[]>(savedState?.order ?? []);
+  // The prepared filter in force (`presets`): the one the view declares
+  // active, with its first values, until the user picks another or takes it off.
+  function declaredPreset(): ActivePreset | null {
+    const p = view.presets?.find(x => x.id === view.preset);
+    return p ? { id: p.id, values: presetDefaults(p, resolveContextToken) } : null;
+  }
+  let activePreset = $state<ActivePreset | null>(
+    savedState && savedState.preset !== undefined ? savedState.preset : untrack(declaredPreset));
+  const presetInForce = $derived<Preset | undefined>(
+    activePreset ? view.presets?.find(p => p.id === activePreset!.id) : undefined);
   // What a command answered with `set_query_params`: carried on every query,
   // never read here. Part of the chosen set, so it restarts the fetch like a
   // rule does, and goes fresh on open like everything else.
@@ -235,6 +252,9 @@
   });
 
   const queryExtras = $derived<QueryExtras>({
+    preset: presetInForce
+      ? presetConditions(presetInForce, activePreset?.values, resolveContextToken)
+      : undefined,
     rules: ruleRows,
     search: quickSearch,
     order: userOrder.length > 0 ? userOrder : undefined,
@@ -527,6 +547,7 @@
       params: queryParams,
       viewType: activeViewType,
       boardWithin,
+      preset: activePreset,
     };
     remember(getStateKey(), state);
   }
@@ -956,6 +977,7 @@
   /** Whether the view differs from how it opens — what "Reset view" would undo. */
   const viewChanged = $derived(
     ruleRows.length > 0 || quickSearch !== '' || userOrder.length > 0
+    || JSON.stringify(activePreset) !== JSON.stringify(declaredPreset())
     || Object.keys(queryParams).length > 0 || filterMode || gridSorted || selectMode,
   );
 
@@ -975,8 +997,65 @@
       quickSearch = '';
       userOrder = [];
       queryParams = {};
+      activePreset = declaredPreset();
     });
   }
+
+  // ── Prepared filters ───────────────────────────────────────────────────────
+
+  /**
+   * Put a preset in force. One with parameters asks for them first, starting
+   * from the values it had if it is the one in force, else from its defaults;
+   * cancelling the form changes nothing.
+   */
+  async function choosePreset(id: string) {
+    const p = view.presets?.find(x => x.id === id);
+    if (!p) return;
+    let values: Record<string, unknown> | undefined;
+    if (p.form) {
+      const first = activePreset?.id === id && activePreset.values
+        ? activePreset.values : presetDefaults(p, resolveContextToken);
+      const typed = await formDialog.open(p.form, { ...first }, p.label);
+      if (!typed) return;
+      values = typed;
+    }
+    const labels = values ? await lookupLabels(p, values) : undefined;
+    changeSet(() => { activePreset = { id, values, labels }; });
+  }
+
+  function clearPreset() {
+    changeSet(() => { activePreset = null; });
+  }
+
+  /** The names of the records a preset's lookups were given, for its chip. */
+  async function lookupLabels(p: Preset, values: Record<string, unknown>): Promise<Record<string, string>> {
+    const out: Record<string, string> = {};
+    for (const f of formFields(p)) {
+      const v = values[f.name];
+      const fk = f.foreign_key as { target?: string; field?: string } | undefined;
+      const display = fk?.target ? serverConfig.tables[fk.target]?.display_field : undefined;
+      if (v == null || v === '' || !fk?.target || !display) continue;
+      const key = fk.field ?? 'id';
+      try {
+        const res = await api.endpoint('query', {
+          format: 'records',
+          query: { table: fk.target, select: [key, display], limit: 1, resolve: true,
+                   filters: { conditions: { column: key, op: 'eq', value: v } } },
+        });
+        const row = res.status === 'success' && Array.isArray(res.data) ? res.data[0] : undefined;
+        const label = row ? (row as Record<string, unknown>)[extractFieldKey(display)] : undefined;
+        if (label != null) out[f.name] = String(label);
+      } catch { /* the chip says less, nothing breaks */ }
+    }
+    return out;
+  }
+
+  const presetText = $derived.by(() => {
+    if (!presetInForce) return '';
+    const name = presetInForce.label ?? presetInForce.id;
+    const values = presetSummary(presetInForce, activePreset?.values, activePreset?.labels);
+    return values ? `${name}: ${values}` : name;
+  });
 
   // Reorder mode, on rows ordered by hand: the handle shows, the columns stop
   // sorting and filtering, so a row moved always lands where it is seen
@@ -1531,6 +1610,11 @@
       onViewChange={switchView}
       rulesActive={ruleRows.length > 0 || userOrder.length > 0}
       onOpenRules={view.source?.model ? openRuleEditor : undefined}
+      presets={view.source?.model ? (view.presets ?? []) : []}
+      activePreset={presetInForce?.id ?? null}
+      {presetText}
+      onPreset={choosePreset}
+      onClearPreset={clearPreset}
     />
   {/if}
 

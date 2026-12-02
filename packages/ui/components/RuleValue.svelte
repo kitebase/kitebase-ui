@@ -21,7 +21,7 @@
   import { refsetName } from '../formatters/refset';
   import type { FormField } from './dataform.types';
   import type { FilterField } from './dataview.fields';
-  import { OPERATOR_ARITY, type RuleOperator } from './dataview.rules';
+  import { OPERATOR_ARITY, PERIODS, type RuleOperator } from './dataview.rules';
 
   interface Props {
     field: FilterField;
@@ -163,6 +163,20 @@
 
 {#if arity === 'none'}
   <span class="kb-rv-none">—</span>
+
+{:else if op === 'period'}
+  <!-- A period relative to today, named: the server reads it when the query runs. -->
+  <select
+    class="kb-rv-input kb-rv-short"
+    value={value ?? ''}
+    onchange={(e) => onchange((e.target as HTMLSelectElement).value || undefined)}
+    aria-label={_('Period')}
+  >
+    <option value=""></option>
+    {#each PERIODS as p (p.value)}
+      <option value={p.value}>{_(p.label)}</option>
+    {/each}
+  </select>
 
 {:else if arity === 'two'}
   <!-- Two bounds. Filling one only is an open interval, not an unfinished row,

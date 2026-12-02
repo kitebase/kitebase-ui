@@ -65,6 +65,11 @@ export interface QueryExtras {
    * domain: the board shows one pipeline at a time.
    */
   context?: Record<string, unknown>;
+  /**
+   * The conditions of the preset in force, parameters already in
+   * (dataview.presets.ts): a group of their own beside the rules.
+   */
+  preset?: unknown[];
 }
 
 // ── Field key extraction ───────────────────────────────────────────────────
@@ -189,7 +194,8 @@ export function buildQuery(
   const context = extras?.context && Object.keys(extras.context).length > 0
     ? Object.entries(extras.context).map(([k, v]) => ({ [k]: v }))
     : undefined;
-  const filters = mergeDomain(src, trig, rules, extras?.only, extras?.pk || 'id', context);
+  const filters = mergeDomain(src, trig, rules, extras?.only, extras?.pk || 'id', context,
+                              extras?.preset);
   if (filters !== undefined) {
     q.filters = filters;
   }
@@ -241,11 +247,13 @@ export function mergeDomain(
   only?: unknown[],
   pk = 'id',
   context?: unknown[],
+  preset?: unknown[],
 ): unknown | undefined {
   const groups = [
     context && context.length > 0 ? context : null,
     conditionsOf(applyTriggerVars(src.domain, trig)),
     conditionsOf(applyTriggerVars(src.filters, trig)),
+    preset && preset.length > 0 ? preset : null,
     rules && rules.length > 0 ? rules : null,
     only && only.length > 0 ? [{ [pk]: ['in', only] }] : null,
   ].filter((g): g is unknown[] => g !== null);
