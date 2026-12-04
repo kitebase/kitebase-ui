@@ -23,9 +23,9 @@
   import { serverConfig } from '$kitebase/api/serverConfig.svelte';
   import RuleValue from './RuleValue.svelte';
   import type { OrderSpec } from './dataview.query';
-  import { filterFields, orderFields, splitByRank, type FilterField } from './dataview.fields';
+  import { filterFields, operatorsForField, orderFields, splitByRank, type FilterField } from './dataview.fields';
   import {
-    OPERATOR_ARITY, OPERATOR_WORD, operatorsFor, blockConflicts, blockRowIndices, isComplete,
+    OPERATOR_ARITY, OPERATOR_WORD, blockConflicts, blockRowIndices, isComplete,
     type RuleRow, type RuleOperator, type ConflictReason,
   } from './dataview.rules';
 
@@ -53,7 +53,7 @@
 
   // ── Local copy ─────────────────────────────────────────────────────────────
 
-  const fields = $derived(filterFields(serverConfig.tables[model], serverConfig.types));
+  const fields = $derived(filterFields(serverConfig.tables[model], serverConfig.types, serverConfig.tables));
   const orderChoices = $derived(orderFields(fields));
 
   // `query_rank: more` waits behind "Show more…", an entry of the dropdown
@@ -115,7 +115,7 @@
    */
   function opsFor(field: FilterField | undefined): RuleOperator[] {
     if (!field) return [];
-    const ops = operatorsFor(field.primitive);
+    const ops = operatorsForField(field);
     return field.primitive === 'fk' ? ops.filter(o => o !== 'in') : ops;
   }
 

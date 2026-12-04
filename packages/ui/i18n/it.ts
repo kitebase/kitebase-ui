@@ -216,6 +216,7 @@ registerTranslations('it', {
   'between':                  'compreso fra',
   'is one of':                'è una di',
   'has any of':               'ha una fra',
+  'is under':                 'è sotto',
   'is true':                  'è vero',
   'is false':                 'è falso',
   'is empty':                 'è vuoto',

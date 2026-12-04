@@ -27,6 +27,8 @@ export interface FilterField {
   primitive: FieldPrimitive;
   /** Target table of a foreign key — the lookup the value widget opens. */
   fkTarget?: string;
+  /** The target is a tree (`tree:` on the table): `under` is offered. */
+  fkTree?: boolean;
   /** Where the codes of a set come from — the value widget's choices. */
   choicesEndpoint?: string;
   /** The vocabulary a RefSet holds keys of — the value widget searches it. */
@@ -85,7 +87,7 @@ export function fieldPrimitive(
  * OPERATORS_BY_PRIMITIVE for why a "contains" on an FK is never offered.
  */
 export function operatorsForField(field: FilterField): RuleOperator[] {
-  return operatorsFor(field.primitive);
+  return operatorsFor(field.fkTree ? 'fk_tree' : field.primitive);
 }
 
 // ── The picker's list ──────────────────────────────────────────────────────
@@ -122,6 +124,7 @@ function rankWeight(f: FilterField): number {
 export function filterFields(
   table: TableInfo | undefined,
   types: TypeRegistry,
+  tables: Record<string, TableInfo> = {},
 ): FilterField[] {
   if (!table) return [];
 
@@ -136,7 +139,7 @@ export function filterFields(
 
   const out: FilterField[] = [];
   for (const col of table.columns ?? []) {
-    const field = filterField(col, types, pkSet, leading);
+    const field = filterField(col, types, pkSet, leading, tables);
     if (field) out.push(field);
   }
   // Array.prototype.sort is stable: equal ranks keep the declaration order.
@@ -156,6 +159,7 @@ function filterField(
   types: TypeRegistry,
   pkSet: Set<string>,
   leading: Set<string>,
+  tables: Record<string, TableInfo>,
 ): FilterField | null {
   if (col.secret || col.virtual || col.query_rank === 'none') return null;
 
@@ -170,6 +174,7 @@ function filterField(
     label: col.label ?? humanize(col.name),
     primitive,
     ...(fk ? { fkTarget: fk.target } : {}),
+    ...(fk && tables[fk.target]?.tree ? { fkTree: true } : {}),
     ...(col.choices_endpoint ? { choicesEndpoint: col.choices_endpoint } : {}),
     ...(refSet ? { refSet: { target: refSet.target, field: refSet.field } } : {}),
     ...(pk ? { pk: true } : {}),

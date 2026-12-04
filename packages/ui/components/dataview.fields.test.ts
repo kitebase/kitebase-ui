@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { filterFields, orderFields, fieldPrimitive, splitByRank } from './dataview.fields';
+import { filterFields, operatorsForField, orderFields, fieldPrimitive, splitByRank } from './dataview.fields';
 import type { TableInfo, TypeRegistry } from '../api/serverConfig';
 
 const types: TypeRegistry = {
@@ -79,6 +79,18 @@ describe('filterFields', () => {
     expect(fk.primitive).toBe('fk');
     expect(fk.fkTarget).toBe('Author');
     expect(fk.label).toBe('Author');
+  });
+
+  it('offers "under" on a foreign key to a tree, and only there', () => {
+    const tables = { Category: table([], { tree: 'parent_id' }), Author: table([]) };
+    const [toTree, toPlain] = filterFields(table([
+      { name: 'category_id', type: 'ID', foreign_key: { target: 'Category', field: 'id' } },
+      { name: 'author_id', type: 'ID', foreign_key: { target: 'Author', field: 'id' } },
+    ]), types, tables);
+    expect(toTree.fkTree).toBe(true);
+    expect(operatorsForField(toTree)).toContain('under');
+    expect(toPlain.fkTree).toBeUndefined();
+    expect(operatorsForField(toPlain)).not.toContain('under');
   });
 
   it('marks what the database can order cheaply', () => {

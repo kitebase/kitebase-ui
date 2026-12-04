@@ -196,6 +196,9 @@ export interface TableInfo {
    * (the stages of one `within` at a time, in `order`, `folded` ones narrow).
    */
   state?: StateInfo;
+  /** The column that points to the parent, when the table is a tree
+   *  (kitebase/trees.py): a filter on a key to it may ask "under". */
+  tree?: string;
 }
 
 export interface StateInfo {

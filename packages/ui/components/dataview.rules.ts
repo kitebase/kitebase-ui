@@ -21,7 +21,7 @@
 export type RuleOperator =
   | 'contains' | 'startswith'
   | 'eq' | 'ne' | 'gt' | 'ge' | 'lt' | 'le'
-  | 'between' | 'in' | 'has'
+  | 'between' | 'in' | 'has' | 'under'
   | 'any_of' | 'all_of' | 'none_of'
   | 'istrue' | 'isfalse'
   | 'empty' | 'notempty'
@@ -33,7 +33,7 @@ export type ValueArity = 'none' | 'one' | 'two' | 'many';
 export const OPERATOR_ARITY: Record<RuleOperator, ValueArity> = {
   contains: 'one', startswith: 'one',
   eq: 'one', ne: 'one', gt: 'one', ge: 'one', lt: 'one', le: 'one',
-  between: 'two', in: 'many', has: 'many',
+  between: 'two', in: 'many', has: 'many', under: 'one',
   any_of: 'many', all_of: 'many', none_of: 'many',
   istrue: 'none', isfalse: 'none',
   empty: 'none', notempty: 'none',
@@ -85,6 +85,9 @@ export const OPERATORS_BY_PRIMITIVE: Record<string, RuleOperator[]> = {
   // expressible for a rule declared in YAML, where there is no widget to fill.
   boolean: ['eq', 'empty', 'notempty'],
   fk: ['eq', 'in', 'between', 'empty', 'notempty'],
+  // A key of a tree is also asked for a node and everything below it
+  // (kitebase/trees.py): the record chosen, and its subtree.
+  fk_tree: ['eq', 'under', 'in', 'between', 'empty', 'notempty'],
   // A set of codes is asked which codes it holds: `has` with several is any of
   // them. Holding none is stored as nothing, so `empty` asks that.
   codes: ['has', 'empty', 'notempty'],
@@ -113,7 +116,7 @@ export const OPERATOR_WORD: Record<RuleOperator, string> = {
   eq: 'is', ne: 'is not',
   gt: 'greater than', ge: 'greater or equal',
   lt: 'less than', le: 'less or equal',
-  between: 'between', in: 'is one of', has: 'has any of',
+  between: 'between', in: 'is one of', has: 'has any of', under: 'is under',
   any_of: 'has any of', all_of: 'has all of', none_of: 'has none of',
   istrue: 'is true', isfalse: 'is false',
   empty: 'is empty', notempty: 'is not empty',
