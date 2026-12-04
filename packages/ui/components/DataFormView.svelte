@@ -131,7 +131,9 @@
   let rootMeta = $derived(aggregate
     ? Object.fromEntries(Object.entries(aggregate.root).filter(([k]) => k.startsWith('$')))
     : {});
-  onDestroy(() => { if (opened) lifecycle.emit('form:close', formRef()); });
+  // A form whose tree is gone (a render that failed) has nothing left to name:
+  // closing it must not throw on top of the error that closed it.
+  onDestroy(() => { if (opened && aggregate) lifecycle.emit('form:close', formRef()); });
 
   // Descriptor cache — shared across all DataFormView instances in the session.
   const _cache = new Map<string, FormDescriptor>();
