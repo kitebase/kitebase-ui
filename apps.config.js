@@ -234,7 +234,8 @@ function deepMerge(a, b) {
  *
  * @param {object} client
  * @param {string} client.app          app-instance this client is bound to
- * @param {number} client.devPort      port of this client's dev server
+ * @param {number} [client.devPort]    port of this client's dev server; by default
+ *                                     the backend's, 3000 below (8300 gives 5300)
  * @param {boolean} [client.overridable]  honour KITEBASE_APP (only the generic shell does)
  * @returns {ResolvedApp}
  */
@@ -314,12 +315,33 @@ export function resolveApp({ app, devPort, overridable = false }) {
     pluginRoots,
     pluginSelection,
     pluginSkip,
-    devPort,
+    devPort: devPort ?? devPortOf(api.port ?? 8300, configPath),
     apiPrefix: api.prefix ?? 'kitebase',
     endpointPrefix: api.endpoint_prefix ?? 'endpoint',
     apiBase: `http://localhost:${api.port ?? 8300}`,
     clientBase: clientBase(config.client, configPath)
   };
+}
+
+/**
+ * The dev port of a client that does not choose one: the backend's, 3000 below.
+ * Each app then has an origin of its own in development (8301 gives 5301), so the
+ * login and the preferences one app keeps in the browser are never read by
+ * another, and an app declares one port only.
+ *
+ * @param {number} apiPort
+ * @param {string} configPath  for the error message
+ * @returns {number}
+ */
+export function devPortOf(apiPort, configPath) {
+  const port = Number(apiPort) - 3000;
+  if (!Number.isInteger(port) || port < 1024) {
+    throw new Error(
+      `${configPath}: api.port ${apiPort} leaves no dev port 3000 below it; ` +
+        `pick an api.port above 4024, or set VITE_DEV_PORT`
+    );
+  }
+  return port;
 }
 
 /**

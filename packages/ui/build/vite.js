@@ -52,6 +52,9 @@ export function kitebaseVite(app) {
 
       server: {
         port: env.VITE_DEV_PORT ? parseInt(env.VITE_DEV_PORT) : app.devPort,
+        // A busy port is an error, never the next one: the next one may be
+        // another app's origin, whose login and preferences would be read here.
+        strictPort: true,
         fs: {
           // Dev-server only. The workspace root (packages/ui + apps) plus
           // every backend plugin root: full-stack plugin .svelte live outside the client.

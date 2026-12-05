@@ -10,7 +10,7 @@ import { describe, expect, it, afterEach } from 'vitest';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { resolve } from 'path';
-import { readAppConfig, resolveApp } from './apps.config.js';
+import { devPortOf, readAppConfig, resolveApp } from './apps.config.js';
 
 /** An app-instance holding the given `plugins:` list, reached as an outside app. */
 function anApp(pluginsYaml) {
@@ -137,5 +137,26 @@ describe('a variant of config.yaml', () => {
     writeFileSync(resolve(root, 'config.b.yaml'), 'extends: config.a.yaml\n');
     process.env.KITEBASE_CONFIG = 'config.b.yaml';
     expect(() => readAppConfig(root)).toThrow(/one level/);
+  });
+});
+
+describe('the dev port', () => {
+  it('is the one the client chooses', () => {
+    anApp('api:\n  port: 8401\n');
+    expect(resolved().devPort).toBe(5174);
+  });
+
+  it('follows the backend when the client does not choose', () => {
+    anApp('api:\n  port: 8401\n');
+    expect(resolveApp({ app: 'sample', overridable: true }).devPort).toBe(5401);
+  });
+
+  it('is 5300 for the default backend', () => {
+    anApp('');
+    expect(resolveApp({ app: 'sample', overridable: true }).devPort).toBe(5300);
+  });
+
+  it('refuses a backend port with no room below it', () => {
+    expect(() => devPortOf(3000, 'config.yaml')).toThrow(/no dev port/);
   });
 });

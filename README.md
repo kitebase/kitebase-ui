@@ -33,7 +33,7 @@ the rest — plugin roots, API prefix, port — from that application's own
 
 ```bash
 # development, with hot reload — the app's backend runs separately
-KITEBASE_APP_ROOT=/path/to/myapp pnpm --filter shell dev     # localhost:5174
+KITEBASE_APP_ROOT=/path/to/myapp pnpm --filter shell dev     # localhost:5300, the app's port less 3000
 
 # the compiled client, into the application's static/
 pnpm build:app /path/to/myapp
