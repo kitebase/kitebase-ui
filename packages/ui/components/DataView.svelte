@@ -1203,12 +1203,23 @@
       recordId: recordId ?? null,
       // The view's own defaults: a record added from "Customers" is born one,
       // and one added on a board is born in its first column, within the
-      // value the board shows (a pipeline).
-      defaults: isNew ? { ...(view.source?.defaults ?? {}), ...boardDefaults() } : undefined,
+      // value the board shows (a pipeline). In a panel they name the row
+      // picked above as the domain does, with `$trigger.<field>`.
+      defaults: isNew
+        ? {
+            ...(applyTriggerVars(view.source?.defaults ?? {}, trigger ?? {}) as Record<string, unknown>),
+            ...boardDefaults(),
+          }
+        : undefined,
       title: label,
       onSaved: (savedData: Record<string, unknown>) => {
         const id = isNew ? savedData[pkField] : recordId;
-        if (id != null) refreshRows([id]);
+        if (id == null) return;
+        // Back on the row edited, as after a cancel: cursor and keyboard. A
+        // new row is focused by refreshRows, one the filters drop is gone.
+        void refreshRows([id]).then(() => {
+          if (!isNew) tableRef?.focusRowById(id);
+        });
       },
       onCancel: () => {
         if (recordId != null) queueMicrotask(() => tableRef?.focusRowById(recordId));

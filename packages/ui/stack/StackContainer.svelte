@@ -35,7 +35,7 @@
     {@const Component = page.component}
     <div
       class="stack-page"
-      class:hidden={i < $stack.length - 1}
+      class:covered={i < $stack.length - 1}
       transition:fly={{ x: 300, duration: 200 }}
     >
       <Component {...page.props} />
@@ -60,7 +60,11 @@
     background: var(--kb-bg);
   }
 
-  .hidden {
-    display: none;
+  /* A page under the top one keeps its layout, so its lists come back where
+     they were scrolled (display: none would reset them). Invisible, it is
+     neither clicked nor reached with the keyboard. Not `.hidden`: Tailwind's
+     utility of that name is display: none. */
+  .covered {
+    visibility: hidden;
   }
 </style>
