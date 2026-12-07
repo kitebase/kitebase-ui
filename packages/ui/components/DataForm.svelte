@@ -23,6 +23,7 @@
   import { api } from '../api/client';
   import { errorText } from '$kitebase/api/envelope';
   import WidgetText from './widgets/WidgetText.svelte';
+  import WidgetSuggest from './widgets/WidgetSuggest.svelte';
   import WidgetTextarea from './widgets/WidgetTextarea.svelte';
   import WidgetMarkdown from './widgets/WidgetMarkdown.svelte';
   import WidgetNumber from './widgets/WidgetNumber.svelte';
@@ -395,6 +396,8 @@
     // Declared choices are a pick list whatever the type: a String with choices
     // is not free text.
     if (field.choices && field.choices.length > 0) return 'combobox';
+    // Free text with suggestions: still text, with values offered while typing
+    if (field.suggest) return 'suggest';
 
     const schemaField = resolvedSchema?.[field.name];
     const effectiveType = (schemaField?.type ?? field.type) as string | undefined;
@@ -1451,6 +1454,15 @@
         onblur={() => leaveField(field.name)}
         readonly={fieldReadonly}
         type={widgetType}
+        {field}
+      />
+    {:else if widgetType === 'suggest'}
+      <WidgetSuggest
+        value={draft[field.name]}
+        onchange={(v) => patch(field.name, v)}
+        onblur={() => leaveField(field.name)}
+        readonly={fieldReadonly}
+        model={view.source?.model}
         {field}
       />
     {:else if widgetType === 'textarea'}
