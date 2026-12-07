@@ -176,7 +176,9 @@
    * a grid filters for is not a value of the row you are editing.
    */
   function openRow(target: TreeNode, isNew: boolean) {
-    const editing = cloneNode(target);
+    // Reactive like the tree it comes from: a collection of the row (its own
+    // grid, or one a button opens) writes here, and must show what it wrote
+    const editing: TreeNode = $state(cloneNode(target));
     const stamped = [...Object.keys(node.defaults ?? {}), ...(node.sequence ? [node.sequence] : [])];
 
     stack.push(DataFormView, {
