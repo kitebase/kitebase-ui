@@ -1211,6 +1211,8 @@
             ...boardDefaults(),
           }
         : undefined,
+      // The row the cursor was on, for a form that makes a record like it
+      origin: isNew && _activeRowData ? { row: { ..._activeRowData } } : undefined,
       title: label,
       onSaved: (savedData: Record<string, unknown>) => {
         const id = isNew ? savedData[pkField] : recordId;

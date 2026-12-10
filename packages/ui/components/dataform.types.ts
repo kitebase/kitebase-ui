@@ -287,6 +287,18 @@ export interface FormDescriptor {
    */
   phases?: FormPhase[];
   /**
+   * Where a record of this form really opens: `type_id.form` reads the page
+   * id from the row the foreign key points to (the form of a ledger entry's
+   * type). The server resolves it (`get_page` with `record` or `values`).
+   */
+  form_from?: string;
+  /**
+   * What happens before a new record is shown: a step of fields alone
+   * (`layout`), then a proposal (`endpoint`) that fills the record from them
+   * and may name the form it goes on. Asked when inserting, never when editing.
+   */
+  on_new?: { layout?: LayoutNode[]; endpoint?: string };
+  /**
    * Where a field's `help` is shown: on request, behind the "?" beside the
    * label (the default), or under the field, always. Inline is for a form whose
    * help is the point of it, a page of settings, where each value needs its

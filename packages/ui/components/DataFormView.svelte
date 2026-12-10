@@ -8,7 +8,13 @@
    * A form on a table, opened by page id, is a **tree**, and this frame owns its
    * buffer: it reads the record and the collections the page declares with
    * `load_tree`, hands the root's values to DataForm, and writes everything back
-   * with `save_tree` in one transaction. Without collections the tree is one
+   * with `save_tree` in one transaction.
+   *
+   * The page asked for is not always the page shown. A form that declares
+   * `form_from` opens a record on the form its type names, resolved by the
+   * server; one that declares `on_new` asks a step of fields before a new
+   * record, runs its proposal, and goes on the form that names or the type
+   * names. Back from that form returns to the step, and the draft starts over. Without collections the tree is one
    * node: one way to read and write a form, and the one the `$` keys of the tree
    * hooks travel on (a version, say). `db` is left to what is not a form page:
    * a descriptor built by the caller, a row handed in as data.
@@ -18,6 +24,7 @@
    *   descriptor  FormDescriptor      a descriptor the caller built, instead of an id
    *   recordId    string|number|null  null = new record
    *   draft       DraftNode           a new aggregate with values and rows already in it
+   *   origin      { row }             where "New" was given: the row the list was on
    *   title       string              shown in header bar
    *   onSaved     (savedData, {model}) => void  called after successful save with merged record (before pop); `model` is the form's table, none for a form saved by an endpoint
    */
@@ -44,6 +51,7 @@
   } from './aggregate';
   import type { FormDescriptor, LayoutNode } from './dataform.types';
   import { formKey, lifecycle, type FormRef } from '../lifecycle';
+  import { msgbox } from './msgbox.svelte';
 
   const stack = getContext<StackInstance>('kb:stack') ?? globalStack;
 
@@ -54,6 +62,7 @@
     data = undefined,
     defaults = undefined,
     draft = undefined,
+    origin = undefined,
     buffer = undefined,
     hideFields = undefined,
     title = '',
@@ -76,6 +85,8 @@
      * without collections takes its values as defaults.
      */
     draft?: DraftNode;
+    /** Where "New" was given, for the proposal of `on_new`: the row the list was on. */
+    origin?: { row?: Record<string, unknown> };
     /**
      * A node of someone else's buffer — this frame edits a row of a collection
      * rather than owning an aggregate. It reads and writes nothing: confirming
@@ -90,6 +101,18 @@
   } = $props();
 
   let descriptor = $state<FormDescriptor | null>(null);
+  /**
+   * The page shown, which writes the tree: the one asked for, or the one the
+   * record's type or the proposal of `on_new` resolved it to.
+   */
+  let pageId = $state<string | undefined>(undefined);
+  /** The form asked for, kept to return to its step before a new record. */
+  let asked: { descriptor: FormDescriptor; panels: SplitArea[] } | null = null;
+  /** The step of `on_new`, while it is shown, and what was typed in it. */
+  let step = $state<FormDescriptor | null>(null);
+  let stepValues = $state<Record<string, unknown>>({});
+  let stepError = $state<string | null>(null);
+  let stepBusy = false;
   /** The split areas the page declares beside its form: the record's history, say. */
   let panels = $state<SplitArea[]>([]);
   let loadError  = $state<string | null>(null);
@@ -107,7 +130,7 @@
   let opened = false;
   function formRef(): FormRef {
     const root = aggregate!.root;
-    return { key, page: formId!, model: descriptor!.source!.model!,
+    return { key, page: pageId!, model: descriptor!.source!.model!,
              id: root.op === 'create' ? null : root.id };
   }
   let dirty = $state(false);
@@ -168,7 +191,123 @@
         return;
       }
     }
+    pageId = formId;
+    if (formId && descriptor && !buffer && data === undefined) {
+      if (recordId != null && descriptor.form_from) {
+        if (!await resolvePage({ id: formId, record: recordId })) return;
+      } else if (recordId == null && !draft && descriptor.on_new) {
+        asked = { descriptor, panels };
+        if (descriptor.on_new.layout?.length) {
+          step = stepDescriptor(descriptor);
+          stepValues = { ...(defaults ?? {}) };
+        } else {
+          await startNew({ ...(defaults ?? {}) });
+        }
+        return;
+      }
+    }
     await loadAggregate();
+  }
+
+  /**
+   * The form the server says a record goes on (`get_page` with `record` or
+   * `values`): the one asked for, or the one its type names. False, with the
+   * reason shown, when it cannot be opened.
+   */
+  async function resolvePage(params: Record<string, unknown>): Promise<boolean> {
+    try {
+      const res = await api.endpoint('get_page', params);
+      if (res.status !== 'success') {
+        loadError = errorText(res, `Cannot load form ${params.id}`);
+        return false;
+      }
+      const page = res.data as Record<string, unknown>;
+      descriptor = (page.content ?? page) as FormDescriptor;
+      panels = (page.panels ?? []) as SplitArea[];
+      pageId = (page.id as string | undefined) ?? (params.id as string);
+      return true;
+    } catch (e) {
+      loadError = e instanceof Error ? e.message : String(e);
+      return false;
+    }
+  }
+
+  interface NewPatch {
+    values?: Record<string, unknown>;
+    rows?: Record<string, { values?: Record<string, unknown> }[]>;
+    page?: string;
+  }
+
+  /**
+   * A new record from the values of the step: the proposal of `on_new` fills
+   * it and may name its form, else the type names it (`form_from`); then the
+   * form opens on it, nothing written yet.
+   */
+  async function startNew(values: Record<string, unknown>) {
+    if (stepBusy || !asked || !formId) return;
+    stepBusy = true;
+    stepError = null;
+    try {
+      const onNew = asked.descriptor.on_new ?? {};
+      let tree: DraftNode = { values: { ...values } };
+      let target: string | undefined;
+      if (onNew.endpoint) {
+        const res = await callJudged<NewPatch>(onNew.endpoint, {
+          tree: { id: -1, values: { ...values }, children: {} },
+          scope: origin?.row ? { row: origin.row } : {},
+        }, title);
+        if (res.cancelled) return;
+        if (res.status !== 'success') {
+          stepError = errorText(res, _('Error'));
+          return;
+        }
+        const patch = res.data ?? {};
+        tree = {
+          values: { ...values, ...(patch.values ?? {}) },
+          children: Object.fromEntries(Object.entries(patch.rows ?? {})
+            .map(([cid, rows]) => [cid, rows.map((r) => ({ values: r.values ?? {} }))])),
+        };
+        target = patch.page;
+        if (res.flow?.info?.length) await msgbox.alert(res.flow.info.join('\n'), title);
+      }
+      const resolved = target && target !== formId
+        ? await resolvePage({ id: target })
+        : asked.descriptor.form_from
+          ? await resolvePage({ id: formId, values: tree.values })
+          : true;
+      if (!resolved) return;
+      step = null;
+      stepValues = values;
+      isTree = true;
+      aggregate = draftAggregate(pageId!, tree);
+      opened = true;
+      lifecycle.emit('form:open', formRef());
+    } finally {
+      stepBusy = false;
+    }
+  }
+
+  /**
+   * The step as a form of its own: the fields of `on_new`, on local values,
+   * with the defaults of the form (a date on the operating date). Not the
+   * form's `source.id`: the step reads no record.
+   */
+  function stepDescriptor(form: FormDescriptor): FormDescriptor {
+    const source = form.source ?? {};
+    return { type: 'form', layout: form.on_new!.layout!,
+             source: { model: source.model, defaults: source.defaults } as FormDescriptor['source'] };
+  }
+
+  /** Back from the form of a new record to its step: the draft starts over. */
+  function backToStep() {
+    if (opened && aggregate) lifecycle.emit('form:close', formRef());
+    opened = false;
+    aggregate = null;
+    descriptor = asked!.descriptor;
+    panels = asked!.panels;
+    pageId = formId;
+    loadError = null;
+    step = stepDescriptor(descriptor);
   }
 
   /** Read the tree, or open an empty one — when the page writes a table. */
@@ -181,7 +320,7 @@
       return;
     }
 
-    if (!formId) {
+    if (!pageId) {
       // The page id *is* the write contract: it is what tells the server which
       // collections may be written (relations.md §7). A descriptor built by the
       // caller writes its record with `db`, and one with collections cannot.
@@ -197,16 +336,16 @@
     if (recordId === null || recordId === undefined) {
       // A new aggregate: DataForm still computes the create defaults, and they
       // reach the buffer as the draft it hands back.
-      aggregate = draft ? draftAggregate(formId, draft) : newAggregate(formId);
+      aggregate = draft ? draftAggregate(pageId, draft) : newAggregate(pageId);
       opened = true;
       lifecycle.emit('form:open', formRef());
       return;
     }
 
     try {
-      const res = await api.endpoint('load_tree', { page: formId, id: recordId });
+      const res = await api.endpoint('load_tree', { page: pageId, id: recordId });
       if (res.status === 'success') {
-        aggregate = loadedAggregate(formId, res.data as TreeNode);
+        aggregate = loadedAggregate(pageId, res.data as TreeNode);
         opened = true;
         lifecycle.emit('form:open', formRef());
       } else {
@@ -236,7 +375,7 @@
       Promise<{ values: Record<string, unknown>; flow?: Flow }> {
     const agg = aggregate!;
     setValues(agg.root, draft);
-    const page = formId!;
+    const page = pageId!;
     // A collection with a sequence is numbered as it stands: rows added,
     // removed, sorted by a command or moved by hand all end up 1, 2, 3
     for (const spec of collectionNodes((descriptor?.layout ?? []) as LayoutNode[])) {
@@ -295,6 +434,10 @@
   }
 
   function handleCancel() {
+    if (asked?.descriptor.on_new?.layout?.length && aggregate?.root.op === 'create') {
+      backToStep();
+      return;
+    }
     onCancel?.();
     stack.pop();
   }
@@ -335,6 +478,21 @@
   <div class="kb-form-view-body">
     {#if loadError}
       <div class="kb-form-view-error">{loadError}</div>
+    {:else if step}
+      <!-- The step before a new record: its fields, then the form they decide -->
+      {#if stepError}
+        <div class="kb-form-view-error">{stepError}</div>
+      {/if}
+      <DataForm
+        view={step}
+        data={stepValues}
+        persist={false}
+        submit="confirm"
+        groupLabel={title || undefined}
+        trapFocus
+        onSave={(values) => { stepValues = values; return startNew(values); }}
+        onCancel={handleCancel}
+      />
     {:else if descriptor && (!isTree || aggregate)}
       {#snippet form(onEvent?: (name: string, data: unknown) => void)}
         <DataForm
@@ -355,7 +513,7 @@
       {/snippet}
       <!-- A row of someone else's buffer is a form alone: the areas are the page's -->
       {#if panels.length && !buffer}
-        <PanelRenderer panel={{ panels }} storageKey={formId} main={form} />
+        <PanelRenderer panel={{ panels }} storageKey={pageId} main={form} />
       {:else}
         {@render form()}
       {/if}
