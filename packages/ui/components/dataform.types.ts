@@ -161,6 +161,12 @@ export interface TabsNode {
   type: 'tabs';
   id?: string;
   pages: TabPage[];
+  /**
+   * `fill`: the tabs take the height the form has left below the nodes before
+   * them, never less than a band, and a collection in a page fills the page.
+   * The rows of a document get the window, the header keeps its size.
+   */
+  height?: 'fill';
 }
 
 /**

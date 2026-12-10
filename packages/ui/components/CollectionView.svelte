@@ -55,7 +55,8 @@
 
   // Tabulator measures its container, and a container that grows with its content
   // measures zero — so the grid always gets a height. A band inside a form has a
-  // default one; `fill` is for the frame, where the grid is the whole page.
+  // default one; `fill` takes the room its container gives: the whole page in a
+  // frame, what the header leaves in a form (DataForm, `height: fill`).
   const height    = $derived(node.height ?? '14rem');
   const gridStyle = $derived(height === 'fill' ? 'flex: 1; min-height: 0' : `height: ${height}`);
 

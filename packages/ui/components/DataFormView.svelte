@@ -582,11 +582,12 @@
     display: none;
   }
 
+  /* The form inside pads its own fields: the frame adds only a thin edge. */
   .kb-form-view-body {
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 1rem;
+    padding: 0.5rem;
   }
 
   .kb-form-view-loading {

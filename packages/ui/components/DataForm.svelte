@@ -845,6 +845,20 @@
       .filter((n) => typeof (n as { id?: unknown }).id === 'string' && ids.has((n as { id: string }).id));
   }
 
+  // ── height: fill ──────────────────────────────────────────────────────────
+  // A node at the top that fills takes the height the form has left; the field
+  // area becomes a column for it, and scrolls again when the window is too low
+  // to give it a band.
+  let layoutFills = $derived(
+    ((phase ? phaseNodes(phase) : (view.layout ?? [])) as LayoutNode[])
+      .some((n) => (n as { height?: unknown }).height === 'fill'));
+
+  /** The nodes of a page that fills: its collections fill it in turn. */
+  function filling(nodes: LayoutNode[]): LayoutNode[] {
+    return nodes.map((n) => n.type === 'collection' && !(n as CollectionNode).height
+      ? { ...n, height: 'fill' } as LayoutNode : n);
+  }
+
   function phaseFields(p: FormPhase): FormField[] {
     return extractLayoutFields(phaseNodes(p)).filter((f) => !hideFields.includes(f.name));
   }
@@ -1256,6 +1270,7 @@
   <div
     bind:this={fieldAreaEl}
     class="relative min-h-0 flex-1 overflow-y-auto p-4"
+    class:kb-form-fills={layoutFills}
     onkeydown={handleFieldAreaKeydown}
     role="form"
   >
@@ -1661,16 +1676,11 @@
         </div>
       {/if}
     {:else if node.type === 'collection'}
-      {#if buffer}
-        <CollectionView
-          node={node as CollectionNode}
-          agg={buffer.agg}
-          parent={buffer.node}
-          record={draft}
-          readonly={!isEditable || !!(node as CollectionNode).readonly}
-          fallbackLabel={groupLabel}
-          onCommand={async (endpoint, scope, title) => { await runProposal(endpoint, scope, title); }}
-        />
+      {#if buffer && (node as CollectionNode).height === 'fill'}
+        <!-- The room the form has left, a band at least -->
+        <div class="kb-form-fill">{@render collectionNode(node as CollectionNode, groupLabel)}</div>
+      {:else if buffer}
+        {@render collectionNode(node as CollectionNode, groupLabel)}
       {/if}
     {:else if node.type === 'plugin'}
       {#if pluginLoader}
@@ -1697,6 +1707,18 @@
       {@render rowNode(node as RowNode)}
     {/if}
   {/each}
+{/snippet}
+
+{#snippet collectionNode(node: CollectionNode, groupLabel: string | undefined)}
+  <CollectionView
+    {node}
+    agg={buffer!.agg}
+    parent={buffer!.node}
+    record={draft}
+    readonly={!isEditable || !!node.readonly}
+    fallbackLabel={groupLabel}
+    onCommand={async (endpoint, scope, title) => { await runProposal(endpoint, scope, title); }}
+  />
 {/snippet}
 
 {#snippet columnFields(fields: (SectionField | FillerField)[])}
@@ -1781,7 +1803,8 @@
 {#snippet tabsNode(node: TabsNode)}
   {@const tabKey = node.id ?? node.pages.map((p) => p.label).join('|')}
   {@const activeIdx = tabStates[tabKey] ?? 0}
-  <div class="mb-4">
+  {@const fill = node.height === 'fill'}
+  <div class={fill ? 'kb-form-fill' : 'mb-4'}>
     {#if node.pages.length === 1}
       <!-- A strip with one tab reads as a mistake, and the container is there for
            a reason that has nothing to do with the reader: a collection lives in
@@ -1793,7 +1816,11 @@
       <p class="mb-2 text-sm font-semibold" style="color: var(--kb-text)">
         {only.label}{#if count !== null}&nbsp;({count}){/if}
       </p>
-      {@render renderLayout(only.layout, only.label)}
+      {#if fill}
+        <div class="kb-form-fill-page">{@render renderLayout(filling(only.layout), only.label)}</div>
+      {:else}
+        {@render renderLayout(only.layout, only.label)}
+      {/if}
     {:else}
     <div class="flex border-b" style="border-color: var(--kb-border)">
       {#each node.pages as page, i}
@@ -1812,8 +1839,8 @@
       {/each}
     </div>
     {#each node.pages as page, i}
-      <div class={i === activeIdx ? 'pt-4' : 'hidden'}>
-        {@render renderLayout(page.layout, page.label)}
+      <div class={i !== activeIdx ? 'hidden' : fill ? 'kb-form-fill-page pt-4' : 'pt-4'}>
+        {@render renderLayout(fill ? filling(page.layout) : page.layout, page.label)}
       </div>
     {/each}
     {/if}
@@ -1885,6 +1912,25 @@
 <style>
   /* Focused only to keep the keys when a click lands on an empty spot */
   .kb-form-container:focus { outline: none; }
+
+  /* height: fill. The field area is a column, the node that fills takes what
+     is left and never less than the band a collection has by default. */
+  .kb-form-fills {
+    display: flex;
+    flex-direction: column;
+  }
+  :global(.kb-form-fill) {
+    flex: 1 0 14rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 14rem;
+  }
+  :global(.kb-form-fill-page) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
 
   .kb-phase-steps {
     display: flex;
