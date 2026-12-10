@@ -59,7 +59,8 @@
   import type { StackInstance } from '$kitebase/stack/stack.svelte';
   import { getContext } from 'svelte';
   import {
-    isDirty, liveRows, snapshot, applyRows, type Aggregate, type TreeNode, type RowPatch,
+    isDirty, liveRows, snapshot, snapshotWithRow, applyRows,
+    type Aggregate, type TreeNode, type RowPatch, type RowPlace,
   } from './aggregate';
   import { resolveRecordTokens } from './record';
   import { lookupFilters } from './lookup';
@@ -87,7 +88,7 @@
      * the form's own fields belong to. Present whenever the page declares
      * collection nodes — they are drawn against `node`.
      */
-    buffer?: { agg: Aggregate; node: TreeNode };
+    buffer?: { agg: Aggregate; node: TreeNode; place?: RowPlace };
     /** Fields the caller supplies and the form must not draw (§17). */
     hideFields?: string[];
     /**
@@ -769,6 +770,10 @@
   }
 
   function openButton(node: ButtonNode) {
+    if (node.endpoint && node.proposal) {
+      void runButtonProposal(node);
+      return;
+    }
     if (node.endpoint) {
       runEndpoint(node);
       return;
@@ -822,6 +827,45 @@
         // form may hold changes not saved yet.
         await applyResult(res, { title: node.label, stack });
       }
+    } finally {
+      busyButton = null;
+    }
+  }
+
+  /**
+   * A button that proposes: on the document as this form holds it. In a row's
+   * frame the document is the whole tree, this row typed in its place and
+   * named `current`; what the patch says of the row comes back into the draft,
+   * and the row is confirmed as usual.
+   */
+  async function runButtonProposal(node: ButtonNode) {
+    const place = buffer?.place;
+    if (!buffer || !place) {
+      await runProposal(node.endpoint!, undefined, node.label);
+      return;
+    }
+    const key = buttonKey(node);
+    if (busyButton) return;
+    busyButton = key;
+    internalStatus = undefined;
+    try {
+      const row = buffer.node;
+      const tree = snapshotWithRow(buffer.agg.root, place, row, draft);
+      const res = await callJudged<ProposalPatch>(node.endpoint!,
+        { tree, scope: { collection: place.collection, current: row.id } }, node.label);
+      if (res.cancelled) return;
+      if (res.status !== 'success') {
+        internalStatus = { message: errorText(res, _('Error')), type: 'error' };
+        return;
+      }
+      const mine = res.data?.rows?.[place.collection]?.find((r) => r.id === row.id);
+      if (mine) {
+        for (const [name, value] of Object.entries(mine.values)) {
+          if (name in draft || flatFields.some((f) => f.name === name)) patch(name, value);
+          else draft[name] = value;
+        }
+      }
+      if (res.flow?.info?.length) await msgbox.alert(res.flow.info.join('\n'), node.label);
     } finally {
       busyButton = null;
     }

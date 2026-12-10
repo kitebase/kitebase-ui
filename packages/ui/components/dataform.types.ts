@@ -239,6 +239,13 @@ export interface ButtonNode {
   /** The other family: an endpoint, with `$record.x` resolved against the draft. */
   endpoint?: string;
   pass?: Record<string, unknown>;
+  /**
+   * The endpoint is a proposal on the document as the form holds it, and its
+   * patch comes back into the form. In the frame of a row it sees the whole
+   * document, with that row as `current`, and the row takes what the patch says
+   * of it: a line that balances the others.
+   */
+  proposal?: boolean;
 }
 
 export interface ColNode {

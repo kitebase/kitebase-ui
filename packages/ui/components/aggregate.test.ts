@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   newAggregate, loadedAggregate, draftAggregate, addRow, removeRow, setValues, serialize,
   liveRows, rowsOf, isDirty, cloneNode, collectionNodes, snapshot, applyRows,
-  moveRows, moveRow, renumber, mergeTrees,
+  moveRows, moveRow, renumber, mergeTrees, newRow, cloneNode as clone, snapshotWithRow,
   type TreeNode,
 } from './aggregate';
 
@@ -293,6 +293,34 @@ describe('what a proposal reads, and what it hands back', () => {
 
     expect(applyRows(agg, agg.root, 'authors', same)).toBe(false);
     expect(isDirty(agg.root)).toBe(false);
+  });
+});
+
+
+describe('a proposal from the frame of a row', () => {
+  it('sees the row as typed in its place, and the header as typed', () => {
+    const agg = loadedAggregate('book_form', loaded());
+    const editing = clone(rowsOf(agg.root, 'authors')[1]);
+
+    const doc = snapshotWithRow(agg.root,
+      { parent: agg.root, collection: 'authors', parentValues: { title: 'Animal Farm' } },
+      editing, { author_id: 4, notes: 'typed' });
+
+    expect(doc.values.title).toBe('Animal Farm');
+    expect(doc.children.authors.map((r) => [r.id, r.values.notes])).toEqual([[42, 'first'], [43, 'typed']]);
+    // The buffer is untouched until the row is confirmed
+    expect(rowsOf(agg.root, 'authors')[1].values.notes).toBe(null);
+  });
+
+  it('sees a new row, not attached yet, at the end', () => {
+    const agg = loadedAggregate('book_form', loaded());
+    const fresh = newRow(agg, {});
+
+    const doc = snapshotWithRow(agg.root, { parent: agg.root, collection: 'authors' },
+      fresh, { author_id: 9 });
+
+    expect(doc.children.authors.map((r) => r.id)).toEqual([42, 43, fresh.id]);
+    expect(doc.values.title).toBe('1984');
   });
 });
 

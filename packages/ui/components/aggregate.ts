@@ -283,6 +283,43 @@ export function snapshot(node: TreeNode, values?: Record<string, unknown>): Tree
   return { id: node.id, values: { ...(values ?? node.values) }, children };
 }
 
+/**
+ * Where a row being edited in a frame of its own sits: the node it hangs from,
+ * its collection, and the live draft of that node (the header as typed, not as
+ * last saved). Enough to send a proposal the whole document.
+ */
+export interface RowPlace {
+  parent: TreeNode;
+  collection: string;
+  parentValues?: Record<string, unknown>;
+}
+
+/**
+ * The whole tree for a proposal made from a row's own frame: the row as typed
+ * stands in its collection, at its place or added at the end when it is new
+ * and not attached yet, and its parent carries its live draft.
+ */
+export function snapshotWithRow(root: TreeNode, place: RowPlace, row: TreeNode,
+                                values: Record<string, unknown>): TreeNode {
+  const visit = (node: TreeNode): TreeNode => {
+    const children: Record<string, TreeNode[]> = {};
+    for (const cid of Object.keys(node.children)) {
+      children[cid] = liveRows(node, cid).map((child) => visit(child));
+    }
+    if (node === place.parent) {
+      const mine = { id: row.id, values: { ...values }, children: {} };
+      const rows = children[place.collection] ?? [];
+      const at = rows.findIndex((r) => r.id === row.id);
+      children[place.collection] = at >= 0
+        ? rows.map((r, i) => (i === at ? mine : r))
+        : [...rows, mine];
+      return { id: node.id, values: { ...(place.parentValues ?? node.values) }, children };
+    }
+    return { id: node.id, values: { ...node.values }, children };
+  };
+  return visit(root);
+}
+
 /** A row as a proposal returns it: an id the buffer knows, or none for a new one. */
 export interface RowPatch {
   id?: number | null;

@@ -47,7 +47,7 @@
   import {
     collectionNodes, draftAggregate, loadedAggregate, mergeTrees, newAggregate, renumber, serialize,
     setValues,
-    type Aggregate, type DraftNode, type TreeNode,
+    type Aggregate, type DraftNode, type RowPlace, type TreeNode,
   } from './aggregate';
   import type { FormDescriptor, LayoutNode } from './dataform.types';
   import { formKey, lifecycle, type FormRef } from '../lifecycle';
@@ -92,7 +92,7 @@
      * rather than owning an aggregate. It reads and writes nothing: confirming
      * leaves the values in the node, and the caller decides what to do with it.
      */
-    buffer?: { agg: Aggregate; node: TreeNode };
+    buffer?: { agg: Aggregate; node: TreeNode; place?: RowPlace };
     /** Fields the caller supplies, which this form must not draw (§17). */
     hideFields?: string[];
     title?: string;

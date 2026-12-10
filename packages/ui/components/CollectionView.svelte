@@ -189,7 +189,9 @@
       // Moving the label onto the tab left the node without one, and the frame
       // was announcing the table name: it falls back on what encloses the grid.
       title: node.label ?? fallbackLabel ?? node.model,
-      buffer: { agg, node: editing },
+      // Where the row sits, for a button of its form that proposes on the
+      // whole document (the header as typed, the other rows as they are)
+      buffer: { agg, node: editing, place: { parent, collection: node.id, parentValues: record } },
       defaults: isNew ? rowDefaults(node, record) : undefined,
       hideFields: isNew ? [node.fk, pkField, ...stamped] : [node.fk, ...stamped],
       onSaved: () => {
