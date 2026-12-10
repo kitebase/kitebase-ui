@@ -201,6 +201,14 @@ export interface CollectionNode {
    * a task, written in their own form, whose rules a tree does not judge yet).
    */
   readonly?: boolean;
+  /**
+   * A proposal called when the rows change (confirmed, added, removed, moved)
+   * and when the form opens: its patch fills fields of the form, the totals
+   * under the rows. Changes in a row coalesce into one call, and an answer
+   * overtaken by a newer one is dropped. Fields declared `transient` take the
+   * values without making the form look changed.
+   */
+  on_rows_change?: { endpoint: string };
 }
 
 /**

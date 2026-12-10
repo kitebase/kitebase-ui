@@ -17,6 +17,7 @@
    *   record  object           the parent's live draft, read by `prefill`
    *   onCommand (endpoint, scope, title) => …  runs a command of the rows as a
    *           proposal on the whole document: the frame that owns the draft does
+   *   onRowsChange () => …  the rows changed: confirmed, added, removed, moved
    */
   import { getContext, untrack } from 'svelte';
   import { _ } from '../i18n';
@@ -37,7 +38,7 @@
   import type { ViewDescriptor } from './dataview.types';
 
   let { node, agg, parent, record = {}, readonly = false, fallbackLabel = undefined,
-        onCommand = undefined }: {
+        onCommand = undefined, onRowsChange = undefined }: {
     node: CollectionNode;
     agg: Aggregate;
     parent: TreeNode;
@@ -46,6 +47,7 @@
     /** The name of what encloses the grid — a tab — when the node carries none. */
     fallbackLabel?: string;
     onCommand?: (endpoint: string, scope: Record<string, unknown>, title?: string) => Promise<void>;
+    onRowsChange?: () => void;
   } = $props();
 
   const stack: StackInstance = getContext<StackInstance>('kb:stack') ?? globalStack;
@@ -200,6 +202,7 @@
         } else {
           replaceRow(parent, node.id, editing);
         }
+        onRowsChange?.();
       },
     });
   }
@@ -208,11 +211,13 @@
     // Moving reorders the buffer; the sequence is numbered when the tree is saved
     if (name === 'rows_moved' && node.sequence) {
       moveRows(parent, node.id, data as unknown[]);
+      onRowsChange?.();
       return;
     }
     if (name === 'row_move' && node.sequence) {
       const { id, delta } = data as { id: number; delta: -1 | 1 };
       moveRow(parent, node.id, id, delta);
+      onRowsChange?.();
       return;
     }
     if (name === 'row_command') {
@@ -232,7 +237,10 @@
     const target = nodeOf(data);
     if (!target) return;
     if (name === 'row_edit') openRow(target, false);
-    if (name === 'row_delete') removeRow(parent, node.id, target.id);
+    if (name === 'row_delete') {
+      removeRow(parent, node.id, target.id);
+      onRowsChange?.();
+    }
   }
 </script>
 

@@ -931,8 +931,64 @@
     if (patch.values) draft = { ...draft, ...patch.values };
     if (patch.rows && buffer) {
       for (const [cid, rows] of Object.entries(patch.rows)) applyRows(buffer.agg, buffer.node, cid, rows);
+      // A proposal that moved rows moved what the totals read
+      for (const endpoint of rowsChangeEndpoints) rowsChanged(endpoint);
     }
   }
+
+  // ── on_rows_change: what the rows add up to ───────────────────────────────
+  // A proposal on the document each time the rows of a collection change, and
+  // once when the form opens. Changes in a row coalesce into one call; an
+  // answer overtaken by a newer call is dropped. What it writes on `transient`
+  // fields is shown, not edited: it goes into the loaded values too, so the
+  // form does not look changed by a total.
+  let rowsChangeEndpoints = $derived(rowsChangeOf(view.layout));
+  const rowsChangePending = new Set<string>();
+  const rowsChangeSeq = new Map<string, number>();
+
+  function rowsChangeOf(layout: unknown, found: string[] = []): string[] {
+    if (Array.isArray(layout)) for (const item of layout) rowsChangeOf(item, found);
+    else if (layout && typeof layout === 'object') {
+      const obj = layout as Record<string, unknown>;
+      const spec = obj.on_rows_change as { endpoint?: string } | undefined;
+      if (obj.type === 'collection' && spec?.endpoint && !found.includes(spec.endpoint)) {
+        found.push(spec.endpoint);
+      }
+      for (const [key, value] of Object.entries(obj)) {
+        if (!key.startsWith('$') && typeof value === 'object') rowsChangeOf(value, found);
+      }
+    }
+    return found;
+  }
+
+  function rowsChanged(endpoint: string) {
+    if (!buffer || rowsChangePending.has(endpoint)) return;
+    rowsChangePending.add(endpoint);
+    setTimeout(() => {
+      rowsChangePending.delete(endpoint);
+      void runRowsChange(endpoint);
+    }, 0);
+  }
+
+  async function runRowsChange(endpoint: string) {
+    if (!buffer) return;
+    const seq = (rowsChangeSeq.get(endpoint) ?? 0) + 1;
+    rowsChangeSeq.set(endpoint, seq);
+    const res = await api.endpoint(endpoint, { tree: snapshot(buffer.node, draft) });
+    if (rowsChangeSeq.get(endpoint) !== seq) return;
+    if (res.status !== 'success') {
+      internalStatus = { message: errorText(res, _('Error')), type: 'error' };
+      return;
+    }
+    const values = ((res.data as ProposalPatch | undefined)?.values) ?? {};
+    draft = { ...draft, ...values };
+    const shown = Object.fromEntries(Object.entries(values).filter(([k]) => transientFields.has(k)));
+    if (Object.keys(shown).length) original = { ...original, ...shown };
+  }
+
+  onMount(() => {
+    for (const endpoint of untrack(() => rowsChangeEndpoints)) rowsChanged(endpoint);
+  });
 
   /** Save on the last phase, step forward on the others: one key for both. */
   function primaryAction() {
@@ -1460,8 +1516,8 @@
     </label>
   {/if}
 
-  <!-- Widget -->
-  <div id="field-{field.name}">
+  <!-- Widget; `highlight` sets it on a band of its own (a total) -->
+  <div id="field-{field.name}" class:kb-field-highlight={field.highlight === true}>
     {#if widgetType === 'text' || widgetType === 'password'}
       <WidgetText
         value={draft[field.name]}
@@ -1718,6 +1774,7 @@
     readonly={!isEditable || !!node.readonly}
     fallbackLabel={groupLabel}
     onCommand={async (endpoint, scope, title) => { await runProposal(endpoint, scope, title); }}
+    onRowsChange={node.on_rows_change ? () => rowsChanged(node.on_rows_change!.endpoint) : undefined}
   />
 {/snippet}
 
@@ -1912,6 +1969,13 @@
 <style>
   /* Focused only to keep the keys when a click lands on an empty spot */
   .kb-form-container:focus { outline: none; }
+
+  /* A field set apart, a total under the rows: on a band of the surface */
+  .kb-field-highlight {
+    background: var(--kb-surface-subtle);
+    border-radius: 0.375rem;
+    padding: 0.4rem 0.6rem;
+  }
 
   /* height: fill. The field area is a column, the node that fills takes what
      is left and never less than the band a collection has by default. */
