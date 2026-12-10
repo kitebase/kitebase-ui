@@ -1716,6 +1716,7 @@
         onSorted={handleSorted}
         {movableRows}
         keepSelection={navigatorMode === 'buffered'}
+        tabbable={navigatorMode === 'buffered'}
         reorder={reorderMode}
         onRowsMoved={(ids) => onEvent?.('rows_moved', ids)}
         onRowMoveKey={handleRowMoveKey}

@@ -42,6 +42,7 @@
     onNavExport = undefined as (() => void) | undefined,
     onNavPrint = undefined as (() => void) | undefined,
     onNavCancel = undefined as (() => void) | undefined,
+    tabbable = false,
   }: {
     rows?: unknown[];
     columnDefs?: ColumnDef[];
@@ -71,6 +72,7 @@
     onNavExport?: () => void;
     onNavPrint?: () => void;
     onNavCancel?: () => void;
+    tabbable?: boolean;
   } = $props();
 
   let tableRef: DataTable | null = $state(null);
@@ -129,4 +131,5 @@
   {onNavExport}
   {onNavPrint}
   {onNavCancel}
+  {tabbable}
 />

@@ -52,6 +52,7 @@
     onNavExport = undefined as (() => unknown) | undefined,
     onNavPrint = undefined as (() => unknown) | undefined,
     onNavCancel = undefined as (() => void) | undefined,
+    tabbable = false,
   }: {
     data?: any[];
     columns?: ColumnDef[];
@@ -87,6 +88,11 @@
     onNavExport?: () => unknown;
     onNavPrint?: () => unknown;
     onNavCancel?: () => void;
+    /**
+     * In the Tab order, for a grid typed in between fields (the rows of a
+     * form): reached by Tab, it makes the first row active when none is.
+     */
+    tabbable?: boolean;
   } = $props();
 
   // ── Internal state ─────────────────────────────────────────────────────────
@@ -156,9 +162,13 @@
   export function hasRow(id: unknown): boolean                                 { return kbTable?.hasRow(id) ?? false; }
 </script>
 
+<!-- The grid takes the keys itself (arrows, Enter, Ins, Del): reached by Tab
+     when it is typed in between fields -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   class="kb-datatable"
-  tabindex="-1"
+  tabindex={tabbable ? 0 : -1}
+  onfocus={(e) => { if (tabbable && e.target === e.currentTarget) kbTable?.activateFirst(); }}
   {@attach (el) => {
     // untrack: initial options captured once — reactive updates handled by $effects below.
     // Avoids re-creating the table on every prop change.

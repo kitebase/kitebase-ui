@@ -144,6 +144,21 @@
 
   const mode = $derived(config?.mode ?? 'browser');
 
+  /**
+   * In a form, the rows of a collection are typed in between the fields: Tab
+   * goes from the fields to the grid and on, not through the buttons, which
+   * keep their keys (Ins, Enter, Del) and the mouse. Kept on what renders
+   * later, a menu opening or a button appearing.
+   */
+  function outOfTabOrder(el: HTMLElement) {
+    if (mode !== 'buffered') return;
+    const apply = () => el.querySelectorAll('button, input').forEach((b) => b.setAttribute('tabindex', '-1'));
+    apply();
+    const watch = new MutationObserver(apply);
+    watch.observe(el, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }
+
   const visibleSet = $derived(visibleButtons(config));
 
   // Column filters and ticks live in the grid's header and first column: on
@@ -283,7 +298,7 @@
   <div class="kb-nav-overlay" role="presentation" onclick={() => (presetsOpen = false)}></div>
 {/if}
 
-<div class="kb-navigator">
+<div class="kb-navigator" {@attach outOfTabOrder}>
 
   <!-- ── Left group ─────────────────────────────────────────────────────── -->
   <div class="kb-nav-left">

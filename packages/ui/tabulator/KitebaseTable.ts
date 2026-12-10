@@ -483,6 +483,13 @@ export class KitebaseTable {
     this.config.onRowClick?.(row.getData());
   }
 
+  /** Make the first row active when none is: the grid reached by Tab. */
+  activateFirst() {
+    if (!this.table || this._activeRow) return;
+    const first = (this.table.getRows('active') ?? [])[0];
+    if (first) this.focusRowById(first.getData()?.id);
+  }
+
   /** Return the id of the next visible row (prev as fallback) for use before deletion. */
   getAdjacentRowId(id: unknown): unknown {
     const rows: any[] = this.table?.getRows('active') ?? [];
