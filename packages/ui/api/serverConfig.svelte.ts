@@ -184,6 +184,8 @@ export interface TableInfo {
   search_key?: string;
   /** The column declared as the table's code (`code_field`), when there is one. */
   code_field?: string;
+  /** The order a choice offers the records in: the table's `order_by`, else the label. */
+  order_by?: string[];
   /**
    * Compound indexes as declared in the plugin model. Used to suggest an order
    * the database can serve cheaply — a priority in the order combo, never a

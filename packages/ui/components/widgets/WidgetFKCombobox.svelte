@@ -191,8 +191,9 @@
           select: optionColumns(fkPkField, df, codeField),
           search: q,
           ...(Object.keys(filters).length ? { filters: { conditions: filterConditions(filters) } } : {}),
-          // In the order the user reads: by the label, not by the key.
-          order_by: [df],
+          // The table's order of choice (a chart of accounts by code), else by
+          // the label: never by the key, which the user does not read.
+          order_by: serverConfig.tables[fkTarget]?.order_by ?? [df],
           limit: 10,
         },
       });
