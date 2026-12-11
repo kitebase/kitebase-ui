@@ -7,7 +7,7 @@
  * mine already chosen, as the merged tree has it.
  */
 import { _, _t } from '../i18n';
-import { formDialog } from './formDialog.svelte';
+import { formDialog } from './formDialogState.svelte';
 import type { Change, Conflict, Merge, NodePath, TreeNode } from './aggregate';
 import type { FormDescriptor, FormField, LayoutNode } from './dataform.types';
 

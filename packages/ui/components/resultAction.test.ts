@@ -6,7 +6,7 @@ vi.mock('./FKPickerView.svelte', () => ({ default: 'FKPickerView' }));
 vi.mock('./PanelPage.svelte', () => ({ default: 'PanelPage' }));
 vi.mock('./FormStepPage.svelte', () => ({ default: 'FormStepPage' }));
 vi.mock('./DataFormView.svelte', () => ({ default: 'DataFormView' }));
-vi.mock('./formDialog.svelte', () => ({ formDialog: { open: vi.fn() } }));
+vi.mock('./formDialogState.svelte', () => ({ formDialog: { open: vi.fn() } }));
 vi.mock('./msgbox.svelte', () => ({ msgbox: { show: vi.fn(), confirm: vi.fn(), choose: vi.fn() } }));
 vi.mock('./flow', () => ({ callJudged: vi.fn(), presentOutcome: vi.fn() }));
 vi.mock('../i18n', () => ({ _: (key: string) => key, _t: (key: string) => key }));

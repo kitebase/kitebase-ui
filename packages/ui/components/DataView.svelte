@@ -51,7 +51,7 @@
   import { resolveContextToken } from './contextTokens';
   import { takeRestorable, remember } from './dataview.session';
   import RuleEditorView from './RuleEditorView.svelte';
-  import { formDialog } from './formDialog.svelte';
+  import { formDialog } from './formDialogState.svelte';
   import {
     presetConditions, presetDefaults, presetSummary, formFields,
     type ActivePreset, type Preset,

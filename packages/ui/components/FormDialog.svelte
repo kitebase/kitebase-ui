@@ -12,7 +12,7 @@
   import { Dialog } from 'bits-ui';
   import { setContext } from 'svelte';
   import DataForm from './DataForm.svelte';
-  import { formDialog } from './formDialog.svelte';
+  import { formDialog } from './formDialogState.svelte';
 
   setContext('kb:can-push', false);
 

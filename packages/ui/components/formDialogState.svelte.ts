@@ -7,6 +7,10 @@
  * The same shape as `msgbox`, one level up: a message box answers with one of
  * a few fixed values, a form dialog with the values the person typed. The
  * host is `FormDialog.svelte`, mounted once beside `MessageBox`.
+ *
+ * The module file is `formDialogState.svelte.ts`, not `formDialog.svelte.ts`:
+ * on a case-insensitive filesystem that path is the same file as
+ * `FormDialog.svelte`, and Vite would load the host instead of this API.
  */
 import type { FormDescriptor } from './dataform.types';
 
