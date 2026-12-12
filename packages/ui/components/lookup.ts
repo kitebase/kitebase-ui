@@ -8,7 +8,7 @@
  * user may not open the page: the drop-down stays, "Search more…" goes.
  */
 import type { ViewDescriptor } from './dataview.types';
-import type { RuleRow } from './dataview.rules';
+import { OPERATOR_ARITY, type RuleOperator, type RuleRow } from './dataview.rules';
 import { resolveRecordTokens } from './record';
 
 export function lookupPageId(field: object, table: string): string | null {
@@ -36,27 +36,45 @@ export function pickerView(page: unknown): ViewDescriptor | null {
  * The initial filter of a field's search, `lookup.filters`, read from the draft.
  *
  * A filter and not a constraint: the drop-down applies it, "Search more…"
- * starts from it as rules the user may remove. Equality only, field by field,
- * with `$record.x` read from what the form shows. A condition whose value is
- * still empty falls: with no town chosen, every person is offered.
+ * starts from it as rules the user may remove. Field by field, all together:
+ * a value is an equality, `[op, value]` another operator (`roles: [has,
+ * $record.role]`, the roles being a set). `$record.x` is read from what the
+ * form shows, and a condition whose value is still empty falls: with no town
+ * chosen, every person is offered.
  */
 export function lookupFilters(field: object, record: Record<string, unknown>): Record<string, unknown> {
   const declared = (field as { lookup?: { filters?: Record<string, unknown> } }).lookup?.filters;
-  return Object.fromEntries(
-    Object.entries(resolveRecordTokens(declared, record))
-      .filter(([, v]) => v != null && v !== '')
-  );
+  const resolved: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(declared ?? {})) {
+    const op = operatorOf(v);
+    const value = resolveRecordTokens({ v: op ? (v as unknown[])[1] : v }, record).v;
+    if (value == null || value === '') continue;
+    resolved[k] = op ? [op, value] : value;
+  }
+  return resolved;
+}
+
+/** The operator of a filter written `[op, value]`, null for an equality. */
+function operatorOf(v: unknown): RuleOperator | null {
+  return Array.isArray(v) && v.length === 2 && typeof v[0] === 'string' && v[0] in OPERATOR_ARITY
+    ? (v[0] as RuleOperator)
+    : null;
 }
 
 /** The filters as querybuilder conditions, for the drop-down's query. */
 export function filterConditions(filters: Record<string, unknown>): Record<string, unknown>[] {
-  return Object.entries(filters).map(([k, v]) => ({ [k]: v }));
+  return Object.entries(filters).map(([k, v]) => {
+    const op = operatorOf(v);
+    return op ? { column: k, op, value: (v as unknown[])[1] } : { [k]: v };
+  });
 }
 
 /** The filters as the rules a list starts from, which the user can remove. */
 export function filterRules(filters: Record<string, unknown>): RuleRow[] {
-  return Object.entries(filters).map(([field, value]) => ({
-    rule: { field, op: 'eq', value },
-    join: 'and',
-  }));
+  return Object.entries(filters).map(([field, v]) => {
+    const op = operatorOf(v) ?? 'eq';
+    let value = op === 'eq' ? v : (v as unknown[])[1];
+    if (OPERATOR_ARITY[op] === 'many' && !Array.isArray(value)) value = [value];
+    return { rule: { field, op, value }, join: 'and' };
+  });
 }

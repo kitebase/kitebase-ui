@@ -70,4 +70,16 @@ describe('lookup filters', () => {
       { rule: { field: 'committente_id', op: 'eq', value: 5 }, join: 'and' },
     ]);
   });
+
+  it('takes another operator as [op, value], the value read from the draft', () => {
+    const roles = { lookup: { filters: { roles: ['has', '$record.role'] } } };
+    expect(lookupFilters(roles, { role: 'C' })).toEqual({ roles: ['has', 'C'] });
+    expect(lookupFilters(roles, { role: null })).toEqual({});
+    expect(filterConditions({ roles: ['has', 'C'] })).toEqual([
+      { column: 'roles', op: 'has', value: 'C' },
+    ]);
+    expect(filterRules({ roles: ['has', 'C'] })).toEqual([
+      { rule: { field: 'roles', op: 'has', value: ['C'] }, join: 'and' },
+    ]);
+  });
 });

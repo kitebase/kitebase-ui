@@ -29,6 +29,14 @@ describe('what a column asks for', () => {
     });
   });
 
+  it('puts the label under its alias, where two keys show fields of one name', () => {
+    const both = fkSpecs('BookAuthor', ['book_id.name as book', 'author_id.name as author'], tables, quiet);
+    expect(both.map((s) => [s.field, s.key, s.displayField])).toEqual([
+      ['book_id', 'book', 'name'],
+      ['author_id', 'author', 'name'],
+    ]);
+  });
+
   it('asks nothing for a bare column — the key is a value, not a question', () => {
     expect(fkSpecs('BookAuthor', ['author_id', 'notes'], tables, quiet)).toEqual([]);
   });

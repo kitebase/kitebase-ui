@@ -64,6 +64,7 @@
   } from './aggregate';
   import { resolveRecordTokens } from './record';
   import { lookupFilters } from './lookup';
+  import { holds, isShown, hiddenFields, type FormMode } from './conditions';
   import { isDateOnly, withTimeNow, plausibleYear } from './datetime';
   import type {
     FormDescriptor, FormField, FormStatus, FormPhase,
@@ -304,7 +305,22 @@
     return Object.fromEntries(Object.entries(draft).filter(([k]) => !transientFields.has(k)));
   }
 
-  const isFieldHidden = (name: string) => hideFields.includes(name);
+  // insert or edit, which `readonly_if: { mode: edit }` reads: a record that
+  // exists has its id, the one it was opened on or the one its first save gave
+  let formMode = $derived<FormMode>(
+    mediaRecordId === null || mediaRecordId === undefined ? 'insert' : 'edit');
+  let conditionContext = $derived({ record: draft, mode: formMode });
+
+  // The fields `visible_if` hides now, by themselves or by a node they sit in
+  // (conditions.ts): out of sight and out of the validation, still in the draft
+  let hiddenByConditions = $derived(
+    hiddenFields((view.layout ?? []) as LayoutNode[], conditionContext));
+
+  const isFieldHidden = (name: string) =>
+    hideFields.includes(name) || hiddenByConditions.has(name);
+  const isRequired = (field: FormField) =>
+    field.required === true || holds(field.required_if, conditionContext);
+  const isReadonlyByCondition = (field: FormField) => holds(field.readonly_if, conditionContext);
 
   // Group fields by same_row: a field with same_row:true joins the previous group.
   let fieldGroups = $derived(groupFields(flatFields));
@@ -466,12 +482,14 @@
 
   const isBlank = (v: unknown) => v === undefined || v === null || v === '';
 
-  function patch(name: string, value: unknown) {
+  function patch(name: string, value: unknown, byPerson = true) {
     // An empty field left empty is no edit: a widget that writes null on blur
     // must neither raise "required" nor make an untouched form look changed.
     if (isBlank(value) && isBlank(draft[name])) return;
     draft[name] = value;
-    edited.add(name);
+    // A value the server answered (`on_change`) is not the person's: a
+    // required field it empties is told on save, like one never touched
+    if (byPerson) edited.add(name);
     onEvent?.('field_change', { field: name, value, record: { ...draft } });
   }
 
@@ -501,7 +519,7 @@
       return;
     }
     for (const [target, value] of Object.entries(onChangePatch(onChange, res.data))) {
-      patch(target, value);
+      patch(target, value, false);
       if (target in errors) validateField(target);
     }
   }
@@ -521,6 +539,11 @@
   function validateField(name: string): boolean {
     const field = flatFields.find((f) => f.name === name);
     if (!field) return true;
+    if (hiddenByConditions.has(name)) {
+      const { [name]: _hidden, ...others } = errors;
+      errors = others;
+      return true;
+    }
 
     if (widgetErrors[name]) {
       errors[name] = widgetErrors[name];
@@ -530,7 +553,7 @@
     const value = draft[name];
     const isEmpty = value === null || value === undefined || value === '';
 
-    if (field.required && isEmpty) {
+    if (isRequired(field) && isEmpty) {
       errors[name] = `${field.label ?? field.name} ${_('is required')}`;
       return false;
     }
@@ -1540,7 +1563,7 @@
 <!-- ── Field content snippet ────────────────────────────────────────────── -->
 {#snippet fieldContent(field: FormField)}
   {@const fieldReadonly = !isEditable || field.readonly === true || lockedColumns.has(field.name)
-    || lockedKey.has(field.name)}
+    || lockedKey.has(field.name) || isReadonlyByCondition(field)}
   {@const error = errors[field.name]}
   {@const widgetType = resolveWidget(field)}
 
@@ -1553,7 +1576,7 @@
   {#if widgetType !== 'boolean'}
     <label for="field-{field.name}" class="mb-1 block text-sm font-medium text-kb-text">
       {field.label ?? field.name}
-      {#if field.required && isEditable}
+      {#if isRequired(field) && isEditable}
         <span class="ml-0.5 text-danger">*</span>
       {/if}
       {@render help(field)}
@@ -1636,7 +1659,7 @@
         />
         <span class="text-sm font-medium text-kb-text">
           {field.label ?? field.name}
-          {#if field.required && isEditable}
+          {#if isRequired(field) && isEditable}
             <span class="ml-0.5 text-danger">*</span>
           {/if}
           {@render help(field)}
@@ -1683,7 +1706,7 @@
            of it: its files are written through their own gestures, which the
            server checks one by one. -->
       <WidgetFiles
-        readonly={!isEditable || field.readonly === true}
+        readonly={!isEditable || field.readonly === true || isReadonlyByCondition(field)}
         {field}
         table={view.source!.model!}
         column={mediaColumns.get(field.name)!}
@@ -1768,7 +1791,7 @@
 <!-- `groupLabel` is the name of what encloses these nodes — a tab — so a grid
      whose label moved onto the tab can still name the frame it opens. -->
 {#snippet renderLayout(nodes: LayoutNode[], groupLabel: string | undefined)}
-  {#each nodes as node}
+  {#each nodes.filter((n) => 'name' in n || isShown(n, conditionContext)) as node}
     {#if 'name' in node}
       {#if !isFieldHidden((node as FormField).name)}
         <div class="mb-4" data-field={(node as FormField).name}>
@@ -1859,7 +1882,7 @@
         ? 'grid-template-columns: 1fr'
         : `grid-template-columns: repeat(auto-fit, minmax(max(calc(100% / ${cols} - 1rem), var(--kb-form-col-min, 15rem)), 1fr))`}
     >
-      {#each ((node as any).fields ?? []) as field (field.name)}
+      {#each ((node as any).fields ?? []).filter((f: FormField) => !isFieldHidden(f.name)) as field (field.name)}
         <div class="mb-4" data-field={field.name}>
           {@render fieldContent(field as FormField)}
         </div>
@@ -1901,12 +1924,15 @@
   {/if}
 {/snippet}
 
-{#snippet tabsNode(node: TabsNode)}
-  {@const tabKey = node.id ?? node.pages.map((p) => p.label).join('|')}
-  {@const activeIdx = tabStates[tabKey] ?? 0}
+{#snippet tabsNode(tabs: TabsNode)}
+  {@const tabKey = tabs.id ?? tabs.pages.map((p) => p.label).join('|')}
+  {@const node = { ...tabs, pages: tabs.pages.filter((p) => isShown(p, conditionContext)) }}
+  {@const activeIdx = Math.min(tabStates[tabKey] ?? 0, Math.max(node.pages.length - 1, 0))}
   {@const fill = node.height === 'fill'}
   <div class={fill ? 'kb-form-fill' : 'mb-4'}>
-    {#if node.pages.length === 1}
+    {#if node.pages.length === 0}
+      <!-- every page hidden by its visible_if -->
+    {:else if node.pages.length === 1}
       <!-- A strip with one tab reads as a mistake, and the container is there for
            a reason that has nothing to do with the reader: a collection lives in
            a `tabs` even alone, so a derived plugin can put a sibling next to it.
@@ -2002,7 +2028,7 @@
 
 {#snippet rowNode(node: RowNode)}
   <div class="mb-4 flex gap-4">
-    {#each node.children as col}
+    {#each node.children.filter((c) => isShown(c, conditionContext)) as col}
       <div style="flex: {col.weight ?? 1} 1 0; min-width: 0">
         {@render renderLayout(col.layout, groupLabel)}
       </div>

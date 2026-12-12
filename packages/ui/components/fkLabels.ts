@@ -10,7 +10,8 @@
  *
  * Both may be declared, and then both are shown. It is the same notation a list
  * uses for a joined column (`Publisher.name`), and the same rule for where the
- * value lands: the last segment. So `DataView` needs to know nothing about any of
+ * value lands: the last segment, or the alias where two keys show a field of
+ * the same name (`account_id.name as account`, `partner_id.name as partner`). So `DataView` needs to know nothing about any of
  * this — it already maps a dotted column onto that key.
  *
  * Why the client resolves it at all: a row the user just added is not in the
@@ -61,7 +62,8 @@ export function fkSpecs(
   if (!table?.columns) return [];
 
   const specs: FkSpec[] = [];
-  for (const path of columnFields) {
+  for (const column of columnFields) {
+    const [path, alias] = column.split(/\s+as\s+/i).map((part) => part.trim());
     const segments = path.split('.');
     if (segments.length === 1) continue;          // a plain column: nothing to resolve
 
@@ -79,7 +81,7 @@ export function fkSpecs(
 
     specs.push({
       field,
-      key: rest[0],
+      key: alias || rest[0],
       target: fk.target,
       targetPk: fk.field || tables[fk.target]?.pk_fields?.[0] || 'id',
       displayField: rest[0],

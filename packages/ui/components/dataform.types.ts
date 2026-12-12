@@ -11,6 +11,8 @@ export interface FormFieldChoice {
   label: string;
 }
 
+import type { Conditions } from './conditions';
+
 // ── Field descriptor ───────────────────────────────────────────────────────
 
 export interface FormField {
@@ -37,6 +39,13 @@ export interface FormField {
    * values it answers (`onChange.ts`).
    */
   on_change?: OnChange;
+  /**
+   * Reactive properties, read again as the draft changes (`conditions.ts`):
+   * shown, locked or required while the conditions hold.
+   */
+  visible_if?: Conditions;
+  readonly_if?: Conditions;
+  required_if?: Conditions;
   // Layout
   same_row?: boolean;        // true → joins the previous field's row (inline)
   width?: number | string;   // px (number) or "30%" (string); absent → flex-1
