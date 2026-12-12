@@ -79,10 +79,14 @@ export function editText(n: number | null | undefined, shape: NumberShape,
 /**
  * The room a number needs, in `ch`, when the form gives it none: its digits,
  * the separators that come with them, a sign, and the padding of the box.
- * Without a precision, a dozen digits.
+ * A dozen digits at most, and without a precision: a precision is the ceiling
+ * the database accepts (an amount goes up to thirteen digits, for the year-end
+ * totals), not the size of what is usually typed.
  */
+const TYPICAL_DIGITS = 12;
+
 export function numberWidthCh(shape: NumberShape): number {
-  const digits = shape.precision ?? 12;
+  const digits = Math.min(shape.precision ?? TYPICAL_DIGITS, TYPICAL_DIGITS);
   const whole = Math.max(1, digits - shape.scale);
   const chars = digits + Math.floor((whole - 1) / 3) + (shape.scale > 0 ? 1 : 0) + 1;
   return Math.min(24, Math.max(8, chars + 3));

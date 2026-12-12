@@ -62,6 +62,11 @@ describe('the room a number takes', () => {
   it('grows with its digits, within bounds', () => {
     expect(numberWidthCh(percent)).toBeLessThan(numberWidthCh(price));
     expect(numberWidthCh(percent)).toBeGreaterThanOrEqual(8);
-    expect(numberWidthCh(numberShape({ type: 'Numeric', precision: 30, scale: 2 }))).toBe(24);
+  });
+
+  it('stops growing at a dozen digits: a precision is a ceiling, not a size', () => {
+    const money = numberShape({ type: 'Money', base: 'Numeric', widget: 'currency', precision: 15, scale: 2 });
+    expect(numberWidthCh(money)).toBe(numberWidthCh(numberShape({ type: 'Numeric', scale: 2 })));
+    expect(numberWidthCh(numberShape({ type: 'Numeric', precision: 30, scale: 2 }))).toBe(numberWidthCh(money));
   });
 });
