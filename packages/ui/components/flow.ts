@@ -14,7 +14,7 @@
 import { api } from '../api/client';
 import type { APIResponse, Flow, FlowQuestion } from '../api/types';
 import { msgbox } from './msgbox.svelte';
-import { formDialog } from './formDialog.svelte';
+import { formDialog } from './formDialogState.svelte';
 import type { FormDescriptor } from './dataform.types';
 import { applyResult, pickFile, type ResultContext } from './resultAction';
 import { _ } from '../i18n';

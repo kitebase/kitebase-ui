@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('./formDialog.svelte', () => ({ formDialog: { open: vi.fn() } }));
+vi.mock('./formDialogState.svelte', () => ({ formDialog: { open: vi.fn() } }));
 // English, as the keys are: the test reads the sentences, not a catalogue
 vi.mock('../i18n', () => ({
   _: (key: string) => key,
@@ -9,7 +9,7 @@ vi.mock('../i18n', () => ({
 }));
 
 import { labelsOf, mergeMessage, nodeAt, resolveConflicts, shown, tell } from './conflict';
-import { formDialog } from './formDialog.svelte';
+import { formDialog } from './formDialogState.svelte';
 import { loadedAggregate, mergeTrees, removeRow, serialize, setValues, type TreeNode } from './aggregate';
 import type { FormDescriptor } from './dataform.types';
 

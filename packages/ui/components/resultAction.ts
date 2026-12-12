@@ -55,7 +55,7 @@ import PanelPage from './PanelPage.svelte';
 import FormStepPage from './FormStepPage.svelte';
 import DataFormView from './DataFormView.svelte';
 import FKPickerView from './FKPickerView.svelte';
-import { formDialog } from './formDialog.svelte';
+import { formDialog } from './formDialogState.svelte';
 import { callJudged, presentOutcome } from './flow';
 import type { FormDescriptor } from './dataform.types';
 import type { StackInstance } from '$kitebase/stack/stack.svelte';
