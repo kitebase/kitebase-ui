@@ -12,21 +12,21 @@
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
-    "@lucide/svelte": "^1.68.0",
-    "@tiptap/core": "^3.33.1",
-    "@tiptap/markdown": "^3.33.1",
-    "@tiptap/pm": "^3.33.1",
-    "@tiptap/starter-kit": "^3.33.1",
-    "axios": "^1.21.0",
-    "bits-ui": "^2.20.5",
+    "@lucide/svelte": "^1.91.0",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "axios": "^1.22.0",
+    "bits-ui": "^2.24.1",
     "jwt-decode": "^4.0.0",
     "split.js": "^1.6.5",
     "tabulator-tables": "^6.7.1"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^4.0.1",
-    "@sveltejs/kit": "^3.1.1",
-    "@tailwindcss/vite": "^4.3.4",
-    "vite": "^8.3.5"
+    "@sveltejs/kit": "^3.5.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "vite": "^8.4.2"
   }
 }

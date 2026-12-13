@@ -17,6 +17,7 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
     "vitest": "^4.1.12",
     "yaml": "^2.9.1"
   }
