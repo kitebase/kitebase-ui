@@ -5,11 +5,18 @@
  * between clients is the app binding, and that is already in kitebase.config.js.
  * The SvelteKit options (kit.js) go to the sveltekit() plugin.
  */
+import { readFileSync } from 'fs';
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { loadEnv } from 'vite';
 import { kitebaseKit } from './kit.js';
 import { kitebasePluginGlobs } from './plugin-globs.js';
+
+// A plugin's .svelte lives outside the client, where no node_modules is found
+// walking up from the file: the packages the library offers resolve from the
+// client instead, one copy shared with it.
+const uiPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const shared = ['svelte', ...Object.keys(uiPackage.dependencies ?? {})];
 
 /**
  * @param {import('../../../apps.config.js').ResolvedApp} app  from resolveApp()
@@ -49,6 +56,8 @@ export function kitebaseVite(app) {
 
     return {
       plugins: [tailwindcss(), sveltekit(kitebaseKit(app)), kitebasePluginGlobs(app)],
+
+      resolve: { dedupe: shared },
 
       server: {
         port: env.VITE_DEV_PORT ? parseInt(env.VITE_DEV_PORT) : app.devPort,
