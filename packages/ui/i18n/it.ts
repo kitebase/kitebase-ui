@@ -71,6 +71,8 @@ registerTranslations('it', {
   'Link':                     'Collegamento',
   'Insert field':             'Inserisci campo',
   'Markdown source':          'Sorgente markdown',
+  'A table, an image, a checklist or HTML is written here as markdown':
+    'Una tabella, un\'immagine, una lista di spunte o dell\'HTML si scrivono qui in markdown',
   'Save':                     'Salva',
   'Save (F12 or Ctrl+Enter)': 'Salva (F12 o Ctrl+Enter)',
   // An intermediate frame confirms into the buffer; only the root saves.

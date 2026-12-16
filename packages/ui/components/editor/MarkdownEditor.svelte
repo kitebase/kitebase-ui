@@ -1,7 +1,8 @@
 <script lang="ts">
   /**
    * A markdown field written as rich text: the toolbar formats, the source
-   * button shows the markdown itself, and the value is always markdown. With
+   * button shows the markdown itself, and the value is always markdown. A text
+   * the rich editor cannot hold (unsupported.ts) is written as markdown only. With
    * `placeholders` it offers the fields of a template, inserted as `[[name]]`.
    *
    * The same props as a form widget, so the type registry can use it for a
@@ -15,6 +16,7 @@
            ListOrdered } from '@lucide/svelte';
   import { _ } from '../../i18n';
   import { Placeholders } from './placeholder';
+  import { editable } from './unsupported';
 
   interface Placeholder {
     name: string;
@@ -38,6 +40,8 @@
   let revision = $state(0);
   let source = $state(false);
   let sourceText = $state('');
+  // Whether the rich editor can hold the text: if not, the source is all there is
+  let rich = $state(true);
   let linkOpen = $state(false);
   let linkHref = $state('');
   let pickerOpen = $state(false);
@@ -69,6 +73,7 @@
       onBlur: () => onblur?.()
     });
     emitted = text(value);
+    open(emitted);
   });
 
   onDestroy(() => editor?.destroy());
@@ -78,8 +83,7 @@
     const incoming = text(value);
     if (!editor || incoming === (emitted ?? '')) return;
     emitted = incoming;
-    if (source) sourceText = incoming;
-    else editor.commands.setContent(incoming, { contentType: 'markdown', emitUpdate: false });
+    untrack(() => open(incoming));
   });
 
   // No update event: becoming read-only does not change the value
@@ -92,15 +96,27 @@
     if (editor) command(editor.chain().focus()).run();
   }
 
+  const fits = (markdown: string) => !editor?.markdown || editable(editor.markdown, markdown);
+
+  // Show a text: as it is in the source, formatted otherwise
+  function open(markdown: string) {
+    rich = fits(markdown);
+    if (!rich) source = true;
+    if (source) sourceText = markdown;
+    else editor?.commands.setContent(markdown, { contentType: 'markdown', emitUpdate: false });
+  }
+
+  // Neither way changes the text: the editor writes markdown its own way, and
+  // only once something is typed in it
   function toggleSource() {
-    if (!editor) return;
-    if (source) {
-      editor.commands.setContent(sourceText, { contentType: 'markdown', emitUpdate: false });
-      emit(editor.getMarkdown());
-    } else {
-      sourceText = editor.getMarkdown();
-    }
+    if (!editor || (source && !rich)) return;
     source = !source;
+    open(emitted ?? '');
+  }
+
+  function typeSource() {
+    rich = fits(sourceText);
+    emit(sourceText);
   }
 
   function openLink() {
@@ -118,7 +134,7 @@
   function insert(name: string) {
     if (source) {
       sourceText += `[[${name}]]`;
-      emit(sourceText);
+      typeSource();
     } else {
       run((c) => c.insertPlaceholder(name));
     }
@@ -146,9 +162,14 @@
                 onclick={() => (pickerOpen = !pickerOpen)}><Braces size={16} /></button>
       {/if}
       <span class="kb-md-spacer"></span>
-      <button type="button" title={_('Markdown source')} class:on={source}
-              onclick={toggleSource}><FileCode size={16} /></button>
+      <button type="button" class="kb-md-mode" title={_('Markdown source')} class:on={source}
+              aria-pressed={source} disabled={source && !rich} onclick={toggleSource}>
+        <FileCode size={16} /> Markdown
+      </button>
     </div>
+    {#if !rich}
+      <p class="kb-md-said">{_('A table, an image, a checklist or HTML is written here as markdown')}</p>
+    {/if}
     {#if linkOpen}
       <form class="kb-md-bar" onsubmit={(e) => { e.preventDefault(); applyLink(); }}>
         <input class="input" placeholder="https://..." bind:value={linkHref} />
@@ -168,7 +189,7 @@
 
   <div class="kb-md-body" class:hidden={source} bind:this={element}></div>
   {#if source}
-    <textarea class="kb-md-source" bind:value={sourceText} oninput={() => emit(sourceText)}
+    <textarea class="kb-md-source" bind:value={sourceText} oninput={typeSource}
               onblur={() => onblur?.()} {readonly}></textarea>
   {/if}
 </div>
@@ -197,6 +218,14 @@
   .kb-md-toolbar button.on { background: var(--kb-accent-subtle); color: var(--kb-accent); }
   .kb-md-toolbar button:disabled { opacity: 0.35; }
   .kb-md-spacer { flex: 1; }
+  .kb-md-toolbar .kb-md-mode { align-items: center; gap: 0.3rem; font-size: 0.8rem; }
+  .kb-md-toolbar .kb-md-mode.on:disabled { opacity: 1; }
+  .kb-md-said {
+    padding: 0.375rem 0.75rem;
+    border-bottom: 1px solid var(--kb-border);
+    color: var(--kb-text-subtle);
+    font-size: 0.8rem;
+  }
   .kb-md-bar {
     display: flex;
     flex-wrap: wrap;
