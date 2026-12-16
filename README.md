@@ -1,8 +1,10 @@
 # kitebase-ui
 
-The client side of [Kitebase](https://github.com/kitebase/kitebase): the UI
-library, the generic shell that any application can be pointed at, and the
-bench the library is developed on.
+The client side of [Kitebase](https://github.com/kitebase/kitebase), a framework for
+management applications declared in YAML: the UI library, the generic shell that any
+application can be pointed at, and the bench the library is developed on. What kitebase
+is, and how far along (pre-beta), is in
+[its README](https://github.com/kitebase/kitebase#readme): start from there.
 
 An application does **not** own a client. It contributes interface through the
 `.svelte` files of its plugins, and the shell — compiled for that application —
@@ -35,7 +37,7 @@ the rest — plugin roots, API prefix, port — from that application's own
 # development, with hot reload — the app's backend runs separately
 KITEBASE_APP_ROOT=/path/to/myapp pnpm --filter shell dev     # localhost:5300, the app's port less 3000
 
-# the compiled client, into the application's static/
+# the compiled client, into the application's clientui/
 pnpm build:app /path/to/myapp
 ```
 
@@ -47,7 +49,7 @@ kitebase is installed there:
 
 ```bash
 kitebase dev              # this app's server and this client, together
-kitebase build-client     # the compiled client, into static/
+kitebase build-client     # the compiled client, into clientui/
 ```
 
 They look for this repository beside the kitebase checkout, and take
@@ -61,13 +63,14 @@ find it as a sibling of this repository:
 
 ```
 <workspace>/
-  ├── kitebase/            the library, and devtest inside it
-  └── kitebase-ui/         this repository
+  ├── server/              the kitebase repository, and devtest inside it
+  └── client/              this repository
 ```
 
-Without that, `pnpm dev` says so and stops — the shell is bound to the same
-application by default, so point it elsewhere with `KITEBASE_APP_ROOT` and it
-runs anywhere.
+The directories may also keep the names of the repositories, `kitebase/` and
+`kitebase-ui/`. Without the library, `pnpm dev` says so and stops — the shell is
+bound to the same application by default, so point it elsewhere with
+`KITEBASE_APP_ROOT` and it runs anywhere.
 
 The playground under `apps/playground/src/routes/playground/` is a laboratory: it
 is where a component is tried first, pages there may be stale, and that is not
