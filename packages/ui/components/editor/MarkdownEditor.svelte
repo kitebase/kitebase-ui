@@ -2,24 +2,34 @@
   /**
    * A markdown field written as rich text: the toolbar formats, the source
    * button shows the markdown itself, and the value is always markdown. A text
-   * the rich editor cannot hold (unsupported.ts) is written as markdown only. With
-   * `placeholders` it offers the fields of a template, inserted as `[[name]]`.
+   * the rich editor would lose a part of (extensions.ts) is written as markdown only.
+   * With `placeholders` it offers the fields of a template, inserted as `[[name]]`.
+   *
+   * With `findPictures` it offers pictures to put in the text: it answers with the ones
+   * that match some words, each with the `src` the markdown names it by and the `url` it
+   * is shown from. `pictures` are the ones the text has already.
    *
    * The same props as a form widget, so the type registry can use it for a
    * `Markdown` column.
    */
   import { onDestroy, onMount, untrack } from 'svelte';
   import { Editor } from '@tiptap/core';
-  import StarterKit from '@tiptap/starter-kit';
   import { Markdown } from '@tiptap/markdown';
-  import { Bold, Braces, FileCode, Heading2 as Heading, Italic, Link as LinkIcon, List,
-           ListOrdered } from '@lucide/svelte';
+  import { Bold, Braces, FileCode, Heading2 as Heading, Image as ImageIcon, Italic,
+           Link as LinkIcon, List, ListChecks, ListOrdered, Table as TableIcon } from '@lucide/svelte';
   import { _ } from '../../i18n';
   import { Placeholders } from './placeholder';
-  import { editable } from './unsupported';
+  import { extensions, holds, imageMarkdown } from './extensions';
 
   interface Placeholder {
     name: string;
+    label?: string;
+  }
+
+  interface Picture {
+    src: string;
+    url: string;
+    thumb?: string;
     label?: string;
   }
 
@@ -30,9 +40,12 @@
     readonly?: boolean;
     field?: { name?: string; label?: string; error?: unknown };
     placeholders?: Placeholder[];
+    pictures?: Picture[];
+    findPictures?: (words: string) => Promise<Picture[]>;
   }
 
-  let { value, onchange, onblur, readonly = false, field, placeholders = [] }: Props = $props();
+  let { value, onchange, onblur, readonly = false, field, placeholders = [],
+        pictures = [], findPictures }: Props = $props();
 
   let element: HTMLDivElement;
   let editor: Editor | undefined = $state();
@@ -45,6 +58,12 @@
   let linkOpen = $state(false);
   let linkHref = $state('');
   let pickerOpen = $state(false);
+  let picturesOpen = $state(false);
+  let found = $state<Picture[] | null>(null);
+  let words = $state('');
+  let sourceElement = $state<HTMLTextAreaElement>();
+  // The URL of each picture, by the address the markdown has
+  const urls = new Map<string, string>();
   // The markdown last sent out, so a value coming back is not set again
   let emitted: string | null = null;
 
@@ -58,11 +77,12 @@
   }
 
   onMount(() => {
+    for (const p of pictures) urls.set(p.src, p.url);
     editor = new Editor({
       element,
       editable: !readonly,
       extensions: [
-        StarterKit.configure({ underline: false, link: { openOnClick: false } }),
+        ...extensions((src) => urls.get(src) ?? src),
         Markdown,
         Placeholders
       ],
@@ -96,7 +116,7 @@
     if (editor) command(editor.chain().focus()).run();
   }
 
-  const fits = (markdown: string) => !editor?.markdown || editable(editor.markdown, markdown);
+  const fits = (markdown: string) => !editor?.markdown || holds(editor.markdown, markdown);
 
   // Show a text: as it is in the source, formatted otherwise
   function open(markdown: string) {
@@ -109,14 +129,9 @@
   // Neither way changes the text: the editor writes markdown its own way, and
   // only once something is typed in it
   function toggleSource() {
-    if (!editor || (source && !rich)) return;
+    if (!editor) return;
     source = !source;
     open(emitted ?? '');
-  }
-
-  function typeSource() {
-    rich = fits(sourceText);
-    emit(sourceText);
   }
 
   function openLink() {
@@ -131,10 +146,41 @@
     linkOpen = false;
   }
 
+  /** Put a text where the cursor is in the source. */
+  function insertSource(markdown: string) {
+    sourceElement?.setRangeText(markdown, sourceElement.selectionStart, sourceElement.selectionEnd, 'end');
+    sourceText = sourceElement?.value ?? sourceText + markdown;
+    emit(sourceText);
+    sourceElement?.focus();
+  }
+
+  async function lookForPictures() {
+    found = (await findPictures?.(words.trim())) ?? [];
+  }
+
+  function togglePictures() {
+    picturesOpen = !picturesOpen;
+    if (picturesOpen) lookForPictures();
+  }
+
+  function insertPicture(picture: Picture) {
+    urls.set(picture.src, picture.url);
+    const alt = picture.label ?? '';
+    if (source) insertSource(imageMarkdown(picture.src, alt));
+    else run((c) => c.setImage({ src: picture.src, alt }));
+    picturesOpen = false;
+  }
+
+  // The image the cursor is on: what it shows to who does not see it, and its caption
+  const image = $derived(active('image') ? editor!.getAttributes('image') : null);
+
+  function describe(changes: { alt?: string; title?: string }) {
+    editor?.commands.updateAttributes('image', changes);
+  }
+
   function insert(name: string) {
     if (source) {
-      sourceText += `[[${name}]]`;
-      typeSource();
+      insertSource(`[[${name}]]`);
     } else {
       run((c) => c.insertPlaceholder(name));
     }
@@ -157,18 +203,55 @@
               onclick={() => run((c) => c.toggleOrderedList())}><ListOrdered size={16} /></button>
       <button type="button" title={_('Link')} disabled={source} class:on={active('link')}
               onclick={openLink}><LinkIcon size={16} /></button>
+      <button type="button" title={_('Checklist')} disabled={source} class:on={active('taskList')}
+              onclick={() => run((c) => c.toggleTaskList())}><ListChecks size={16} /></button>
+      <button type="button" title={_('Table')} disabled={source || active('table')} class:on={active('table')}
+              onclick={() => run((c) => c.insertTable({ rows: 3, cols: 2, withHeaderRow: true }))}><TableIcon size={16} /></button>
+      {#if findPictures}
+        <button type="button" title={_('Picture')} class:on={picturesOpen}
+                onclick={togglePictures}><ImageIcon size={16} /></button>
+      {/if}
       {#if placeholders.length}
         <button type="button" title={_('Insert field')} class:on={pickerOpen}
                 onclick={() => (pickerOpen = !pickerOpen)}><Braces size={16} /></button>
       {/if}
       <span class="kb-md-spacer"></span>
       <button type="button" class="kb-md-mode" title={_('Markdown source')} class:on={source}
-              aria-pressed={source} disabled={source && !rich} onclick={toggleSource}>
+              aria-pressed={source} onclick={toggleSource}>
         <FileCode size={16} /> Markdown
       </button>
     </div>
-    {#if !rich}
-      <p class="kb-md-said">{_('A table, an image, a checklist or HTML is written here as markdown')}</p>
+    {#if source && !rich}
+      <p class="kb-md-said">{_('The formatted view would lose a part of this text: it is written as markdown')}</p>
+    {/if}
+    {#if !source && active('table')}
+      <div class="kb-md-bar kb-md-table">
+        <button type="button" onclick={() => run((c) => c.addRowAfter())}>{_('Add row')}</button>
+        <button type="button" onclick={() => run((c) => c.addColumnAfter())}>{_('Add column')}</button>
+        <button type="button" onclick={() => run((c) => c.deleteRow())}>{_('Delete row')}</button>
+        <button type="button" onclick={() => run((c) => c.deleteColumn())}>{_('Delete column')}</button>
+        <button type="button" onclick={() => run((c) => c.deleteTable())}>{_('Delete table')}</button>
+      </div>
+    {/if}
+    {#if !source && image}
+      <div class="kb-md-bar">
+        <input class="input" placeholder={_('What it shows')} aria-label={_('What it shows')}
+               value={image.alt ?? ''} oninput={(e) => describe({ alt: e.currentTarget.value })} />
+        <input class="input" placeholder={_('Caption')} aria-label={_('Caption')}
+               value={image.title ?? ''} oninput={(e) => describe({ title: e.currentTarget.value })} />
+      </div>
+    {/if}
+    {#if picturesOpen}
+      <form class="kb-md-bar" onsubmit={(e) => { e.preventDefault(); lookForPictures(); }}>
+        <input class="input" placeholder={_('Search...')} aria-label={_('Search...')} bind:value={words} />
+        {#each found ?? [] as p (p.src)}
+          <button type="button" class="kb-md-picture" title={p.label} onclick={() => insertPicture(p)}>
+            <img src={p.thumb ?? p.url} alt={p.label ?? p.src} loading="lazy" />
+          </button>
+        {:else}
+          {#if found}<span class="kb-md-none">{_('No picture')}</span>{/if}
+        {/each}
+      </form>
     {/if}
     {#if linkOpen}
       <form class="kb-md-bar" onsubmit={(e) => { e.preventDefault(); applyLink(); }}>
@@ -189,7 +272,7 @@
 
   <div class="kb-md-body" class:hidden={source} bind:this={element}></div>
   {#if source}
-    <textarea class="kb-md-source" bind:value={sourceText} oninput={typeSource}
+    <textarea class="kb-md-source" bind:this={sourceElement} bind:value={sourceText} oninput={() => emit(sourceText)}
               onblur={() => onblur?.()} {readonly}></textarea>
   {/if}
 </div>
@@ -219,7 +302,6 @@
   .kb-md-toolbar button:disabled { opacity: 0.35; }
   .kb-md-spacer { flex: 1; }
   .kb-md-toolbar .kb-md-mode { align-items: center; gap: 0.3rem; font-size: 0.8rem; }
-  .kb-md-toolbar .kb-md-mode.on:disabled { opacity: 1; }
   .kb-md-said {
     padding: 0.375rem 0.75rem;
     border-bottom: 1px solid var(--kb-border);
@@ -233,6 +315,19 @@
     padding: 0.375rem;
     border-bottom: 1px solid var(--kb-border);
   }
+  .kb-md-table button {
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--kb-border-input);
+    border-radius: 0.25rem;
+    color: var(--kb-text-muted);
+    font-size: 0.8rem;
+  }
+  .kb-md-table button:hover { background: var(--kb-surface-hover); }
+  .kb-md-picture { border: 1px solid var(--kb-border); border-radius: 0.25rem; overflow: hidden; }
+  .kb-md-picture:hover { border-color: var(--kb-accent); }
+  .kb-md-picture img { width: 5rem; height: 5rem; object-fit: cover; }
+  .kb-md-none { align-self: center; color: var(--kb-text-subtle); font-size: 0.85rem; }
+  .kb-md-bar .input { flex: 1 1 14rem; width: auto; }
   .kb-md-ok {
     padding: 0 0.75rem;
     border-radius: 0.25rem;
@@ -249,6 +344,16 @@
   .kb-md-body :global(.ProseMirror ul) { list-style: disc; padding-left: 1.5em; }
   .kb-md-body :global(.ProseMirror ol) { list-style: decimal; padding-left: 1.5em; }
   .kb-md-body :global(.ProseMirror a) { color: var(--kb-accent); text-decoration: underline; }
+  .kb-md-body :global(.ProseMirror :is(th, td)) { border: 1px solid var(--kb-border); padding: 0.25rem 0.5rem; vertical-align: top; min-width: 3rem; }
+  .kb-md-body :global(.ProseMirror th) { background: var(--kb-surface-hover); text-align: left; }
+  .kb-md-body :global(.ProseMirror :is(th, td) p) { margin: 0; }
+  .kb-md-body :global(.ProseMirror .selectedCell) { background: var(--kb-accent-subtle); }
+  .kb-md-body :global(.ProseMirror table) { margin: 0.6em 0; }
+  .kb-md-body :global(.ProseMirror ul[data-type='taskList']) { list-style: none; padding-left: 0.25em; }
+  .kb-md-body :global(.ProseMirror ul[data-type='taskList'] li) { display: flex; gap: 0.5em; }
+  .kb-md-body :global(.ProseMirror ul[data-type='taskList'] li > div) { flex: 1; }
+  .kb-md-body :global(.ProseMirror img) { display: inline-block; max-width: 100%; max-height: 24rem; }
+  .kb-md-body :global(.ProseMirror img.ProseMirror-selectednode) { outline: 2px solid var(--kb-accent); }
   .kb-md-source {
     display: block;
     width: 100%;

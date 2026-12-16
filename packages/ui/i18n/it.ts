@@ -71,8 +71,18 @@ registerTranslations('it', {
   'Link':                     'Collegamento',
   'Insert field':             'Inserisci campo',
   'Markdown source':          'Sorgente markdown',
-  'A table, an image, a checklist or HTML is written here as markdown':
-    'Una tabella, un\'immagine, una lista di spunte o dell\'HTML si scrivono qui in markdown',
+  'The formatted view would lose a part of this text: it is written as markdown':
+    'La vista formattata perderebbe una parte di questo testo: si scrive in markdown',
+  'Checklist':              'Lista di spunte',
+  'Picture':                'Immagine',
+  'No picture':             'Nessuna immagine',
+  'Add row':                'Aggiungi riga',
+  'Add column':             'Aggiungi colonna',
+  'Delete row':             'Elimina riga',
+  'Delete column':          'Elimina colonna',
+  'Delete table':           'Elimina tabella',
+  'What it shows':          'Cosa mostra',
+  'Caption':                'Didascalia',
   'Save':                     'Salva',
   'Save (F12 or Ctrl+Enter)': 'Salva (F12 o Ctrl+Enter)',
   // An intermediate frame confirms into the buffer; only the root saves.
