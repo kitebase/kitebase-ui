@@ -93,11 +93,14 @@
     dispatchEnter(e);
   }
 
+  // The browser's language, as numbers and grids follow it
+  const locale = typeof navigator === 'undefined' ? 'en' : navigator.language;
+
   // Display helpers
   let displayValue = $derived.by(() => {
     const v = current();
     if (!v) return '—';
-    return new Intl.DateTimeFormat('it-IT', withTime
+    return new Intl.DateTimeFormat(locale, withTime
       ? { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
           ...(granularity === 'second' ? { second: '2-digit' } : {}) }
       : { day: '2-digit', month: '2-digit', year: 'numeric' }
@@ -126,7 +129,7 @@
     value={dateValue}
     onValueChange={handleValueChange}
     granularity="day"
-    locale="it"
+    {locale}
     bind:open
   >
     <div class="flex gap-2">
@@ -151,7 +154,7 @@
         tabindex={-1}
         class="absolute right-2 top-1/2 -translate-y-1/2 text-kb-text-subtle hover:text-brand
                focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-1 rounded"
-        aria-label="Apri calendario"
+        aria-label={_('Open the calendar')}
       >
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>

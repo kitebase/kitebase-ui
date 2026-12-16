@@ -12,6 +12,7 @@ registerTranslations('it', {
   'Unknown':                  'Sconosciuti',
   'The choices could not be loaded': 'Non è stato possibile caricare le scelte',
   'Invalid time: 930, 9.30, 9:30': 'Ora non valida: 930, 9.30, 9:30',
+  'Open the calendar':        'Apri il calendario',
   'time':                     'ora',
 
   // form states
