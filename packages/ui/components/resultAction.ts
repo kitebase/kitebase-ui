@@ -36,7 +36,8 @@
  *   {action: 'open_form', page, draft, title?}                   → a new document
  *       the server prepared (a sheet, a duplicate), open in its form to be
  *       finished; saved, the view refreshes it. With `id` instead of `draft`,
- *       a record that exists (one the server just wrote), opened to complete
+ *       a record that exists (one the server just wrote), opened to complete.
+ *       `touched` names the rows of the view the server changed on the way
  *   {action: 'set_query_params', params}                         → keys the view
  *       carries on every query from now on
  *
@@ -124,6 +125,7 @@ async function applyBody(body: Payload, ctx: ResultContext, fallback?: string): 
           },
         });
       }
+      if (Array.isArray(body.touched)) await ctx.refreshRows?.(body.touched);
       return;
 
     case 'choose': {

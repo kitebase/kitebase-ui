@@ -72,3 +72,22 @@ describe('pick: a row chosen from a list, then the next step', () => {
     expect(api.endpoint).not.toHaveBeenCalled();
   });
 });
+
+describe('open_form: a document the server prepared or wrote', () => {
+  it('refreshes the rows the server changed on the way, saved or not', async () => {
+    const { stack, pushed } = stackAnswering(undefined);
+    const refreshRows = vi.fn();
+    await applyResult({ status: 'success', data: {
+      action: 'open_form', page: 'opportunity_form', id: 9, touched: [4] } }, { stack, refreshRows });
+    expect(pushed[0].props).toMatchObject({ formId: 'opportunity_form', recordId: 9 });
+    expect(refreshRows).toHaveBeenCalledWith([4]);
+  });
+
+  it('leaves the view alone when nothing was changed yet', async () => {
+    const { stack } = stackAnswering(undefined);
+    const refreshRows = vi.fn();
+    await applyResult({ status: 'success', data: {
+      action: 'open_form', page: 'opportunity_form', draft: { values: {} } } }, { stack, refreshRows });
+    expect(refreshRows).not.toHaveBeenCalled();
+  });
+});
