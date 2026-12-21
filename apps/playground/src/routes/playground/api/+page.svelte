@@ -42,8 +42,8 @@
   }
 
   async function testListUsers() {
-    const res = await api.endpoint('db', { table: 'User', method: 'get' });
-    add('List Users (POST /endpoint/db)', res.status, res.data ?? res.message);
+    const res = await api.endpoint('query', { format: 'records', query: { table: 'User' } });
+    add('List Users (POST /endpoint/query)', res.status, res.data ?? res.message);
   }
 
   async function testQuery() {

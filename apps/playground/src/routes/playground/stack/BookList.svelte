@@ -17,9 +17,9 @@
   let error = $state<string | null>(null);
 
   onMount(async () => {
-    const res = await api.endpoint<{ records: Book[] }>('db', { table: 'Book', method: 'get' });
+    const res = await api.endpoint<Book[]>('query', { format: 'records', query: { table: 'Book' } });
     if (res.status === 'success' && res.data) {
-      books = res.data.records;
+      books = res.data;
     } else {
       error = res.message ?? 'Failed to load books';
     }

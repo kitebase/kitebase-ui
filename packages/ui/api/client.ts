@@ -194,12 +194,11 @@ class KitebaseAPI {
   // go through POST /{endpointPrefix}/{operation}.
   //
   // Examples:
-  //   api.endpoint('db', { table: 'User', method: 'get' })
   //   api.endpoint('db', { table: 'User', method: 'get', id: 1 })
   //   api.endpoint('db', { table: 'User', method: 'create', data: {...} })
   //   api.endpoint('db', { table: 'User', method: 'update', id: 1, data: {...} })
   //   api.endpoint('db', { table: 'User', method: 'delete', id: 1 })
-  //   api.endpoint('query', { format: 'dict', query: { table: 'User', ... } })
+  //   api.endpoint('query', { format: 'records', query: { table: 'User', ... } })  // lists
   //   api.endpoint('get_server_config', {})
 
   async endpoint<T>(operation: string, data: unknown = {},
