@@ -22,6 +22,12 @@ export interface ViewSource {
    * *is* — the customers list shows customers, and there is no "show all".
    */
   domain?: unknown;
+  /**
+   * Where the page that declares the domain keeps it, stamped by the server.
+   * With it the query names the list and the server applies the domain from
+   * its own descriptor; the client sends only the trigger values it names.
+   */
+  scope?: string;
   /** Initial values for records created from this view (see DataForm). */
   defaults?: Record<string, unknown>;
   order_by?: string[];

@@ -116,6 +116,21 @@ export function applyTriggerVars(value: unknown, trig: Record<string, unknown>):
   return value;
 }
 
+// The trigger fields a value names ($trigger.<field>), with their values.
+export function triggerValues(value: unknown, trig: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const walk = (v: unknown): void => {
+    if (typeof v === 'string') {
+      for (const m of v.matchAll(/\$trigger\.(\w+)/g)) {
+        if (trig[m[1]] !== undefined) out[m[1]] = trig[m[1]];
+      }
+    } else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object') Object.values(v as object).forEach(walk);
+  };
+  walk(value);
+  return out;
+}
+
 // Returns true if value (or any nested value) contains a $trigger.* reference.
 export function hasTriggerVars(value: unknown): boolean {
   if (typeof value === 'string') return /\$trigger\./.test(value);
@@ -200,6 +215,12 @@ export function buildQuery(
     q.filters = filters;
   }
 
+  // A stamped domain is the server's to apply: the query names the list, and
+  // carries the values of the trigger fields the domain refers to.
+  if (src.scope) {
+    q.scope = { ref: src.scope, trigger: triggerValues(src.domain, trig) };
+  }
+
   // The quick search travels as a key of its own: the server expands it over
   // the table's search fields and ANDs it, so it can only narrow the filters,
   // and emptying the box leaves the rules untouched.
@@ -239,7 +260,8 @@ function conditionsOf(f: unknown): unknown[] | null {
 // disjunction, widening the view instead of narrowing it.
 //
 // Three groups also means three independent lifetimes: clearing the rules
-// leaves the view's own conditions where they were.
+// leaves the view's own conditions where they were. A domain the server
+// stamped (`src.scope`) is left out: the server applies it.
 export function mergeDomain(
   src: ViewSource,
   trig: Record<string, unknown>,
@@ -251,7 +273,7 @@ export function mergeDomain(
 ): unknown | undefined {
   const groups = [
     context && context.length > 0 ? context : null,
-    conditionsOf(applyTriggerVars(src.domain, trig)),
+    src.scope ? null : conditionsOf(applyTriggerVars(src.domain, trig)),
     conditionsOf(applyTriggerVars(src.filters, trig)),
     preset && preset.length > 0 ? preset : null,
     rules && rules.length > 0 ? rules : null,

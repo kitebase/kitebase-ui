@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildQuery, mergeDomain, extractFieldKey } from './dataview.query';
+import { buildQuery, mergeDomain, extractFieldKey, triggerValues } from './dataview.query';
 import type { RuleRow } from './dataview.rules';
 import type { ViewSource } from './dataview.types';
 
@@ -201,5 +201,40 @@ describe('buildQuery for a board', () => {
   it('adds nothing for an empty context', () => {
     const q = buildQuery(src, cols, {}, { context: {} });
     expect(q.filters).toEqual({ conditions: [{ outcome: 'open' }] });
+  });
+});
+
+describe('a domain the server stamped', () => {
+  it('is sent as the scope of the list, never as a filter', () => {
+    const q = buildQuery(src({ domain: [{ role: ['eq', 'C'] }], scope: 'customer_list:content.source' }),
+                         undefined, {});
+    expect(q.filters).toBeUndefined();
+    expect(q.scope).toEqual({ ref: 'customer_list:content.source', trigger: {} });
+  });
+
+  it('leaves the rest of the filters where they were', () => {
+    const q = buildQuery(src({ domain: [{ role: ['eq', 'C'] }], scope: 'p:content.source' }),
+                         undefined, {}, { rules: [rule('name', 'eq', 'Acme')] });
+    expect(JSON.stringify(q.filters)).not.toContain('role');
+    expect(JSON.stringify(q.filters)).toContain('Acme');
+  });
+
+  it('carries only the trigger values the domain names', () => {
+    const q = buildQuery(src({ domain: [{ parent_id: '$trigger.id' }], scope: 'p:content.source' }),
+                         undefined, { id: 7, name: 'Acme', notes: 'long text' });
+    expect(q.scope).toEqual({ ref: 'p:content.source', trigger: { id: 7 } });
+  });
+
+  it('finds the trigger fields inside a string too', () => {
+    expect(triggerValues([{ code: ['like', '$trigger.code%'] }], { code: 'A1', id: 3 }))
+      .toEqual({ code: 'A1' });
+  });
+});
+
+describe('a domain without a stamp', () => {
+  it('is still merged by the client', () => {
+    const q = buildQuery(src({ domain: [{ active: true }] }), undefined, {});
+    expect(q.filters).toEqual({ conditions: [{ active: true }] });
+    expect(q.scope).toBeUndefined();
   });
 });
