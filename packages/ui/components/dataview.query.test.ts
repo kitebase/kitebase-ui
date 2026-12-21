@@ -206,23 +206,23 @@ describe('buildQuery for a board', () => {
 
 describe('a domain the server stamped', () => {
   it('is sent as the scope of the list, never as a filter', () => {
-    const q = buildQuery(src({ domain: [{ role: ['eq', 'C'] }], scope: 'customer_list:content.source' }),
+    const q = buildQuery(src({ domain: [{ role: ['eq', 'C'] }], list_scope: 'customer_list:content.source' }),
                          undefined, {});
     expect(q.filters).toBeUndefined();
-    expect(q.scope).toEqual({ ref: 'customer_list:content.source', trigger: {} });
+    expect(q.list_scope).toEqual({ ref: 'customer_list:content.source', trigger: {} });
   });
 
   it('leaves the rest of the filters where they were', () => {
-    const q = buildQuery(src({ domain: [{ role: ['eq', 'C'] }], scope: 'p:content.source' }),
+    const q = buildQuery(src({ domain: [{ role: ['eq', 'C'] }], list_scope: 'p:content.source' }),
                          undefined, {}, { rules: [rule('name', 'eq', 'Acme')] });
     expect(JSON.stringify(q.filters)).not.toContain('role');
     expect(JSON.stringify(q.filters)).toContain('Acme');
   });
 
   it('carries only the trigger values the domain names', () => {
-    const q = buildQuery(src({ domain: [{ parent_id: '$trigger.id' }], scope: 'p:content.source' }),
+    const q = buildQuery(src({ domain: [{ parent_id: '$trigger.id' }], list_scope: 'p:content.source' }),
                          undefined, { id: 7, name: 'Acme', notes: 'long text' });
-    expect(q.scope).toEqual({ ref: 'p:content.source', trigger: { id: 7 } });
+    expect(q.list_scope).toEqual({ ref: 'p:content.source', trigger: { id: 7 } });
   });
 
   it('finds the trigger fields inside a string too', () => {
@@ -235,6 +235,6 @@ describe('a domain without a stamp', () => {
   it('is still merged by the client', () => {
     const q = buildQuery(src({ domain: [{ active: true }] }), undefined, {});
     expect(q.filters).toEqual({ conditions: [{ active: true }] });
-    expect(q.scope).toBeUndefined();
+    expect(q.list_scope).toBeUndefined();
   });
 });

@@ -45,6 +45,7 @@
     applyTriggerVars,
     hasTriggerVars,
     buildQuery,
+    scopeOf,
   } from './dataview.query';
   import type { QueryExtras, OrderSpec } from './dataview.query';
   import { declaredRules, type RuleRow } from './dataview.rules';
@@ -1387,6 +1388,9 @@
     };
     if (activeId != null) payload.id = activeId;
     if (selectedIds.length > 0) payload.ids = selectedIds;
+    // On a list with a domain the server takes only rows of that list
+    const scope = scopeOf(view.source, trigger ?? {});
+    if (scope) payload.list_scope = scope;
     // The rows on screen, past the column filters and in the grid's order:
     // only for a command that declares it wants them (a print of "what you see").
     if (cmd.rows === 'view') payload.view_ids = (tableRef?.getActiveData() ?? []).map((r: any) => r[pkField]);

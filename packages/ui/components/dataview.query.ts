@@ -116,6 +116,16 @@ export function applyTriggerVars(value: unknown, trig: Record<string, unknown>):
   return value;
 }
 
+// A stamped domain is the server's to apply: a query or a command names the
+// list, and carries the values of the trigger fields the domain refers to.
+export function scopeOf(
+  src: ViewSource | undefined,
+  trig: Record<string, unknown>,
+): { ref: string; trigger: Record<string, unknown> } | undefined {
+  if (!src?.list_scope) return undefined;
+  return { ref: src.list_scope, trigger: triggerValues(src.domain, trig) };
+}
+
 // The trigger fields a value names ($trigger.<field>), with their values.
 export function triggerValues(value: unknown, trig: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -215,11 +225,8 @@ export function buildQuery(
     q.filters = filters;
   }
 
-  // A stamped domain is the server's to apply: the query names the list, and
-  // carries the values of the trigger fields the domain refers to.
-  if (src.scope) {
-    q.scope = { ref: src.scope, trigger: triggerValues(src.domain, trig) };
-  }
+  const scope = scopeOf(src, trig);
+  if (scope) q.list_scope = scope;
 
   // The quick search travels as a key of its own: the server expands it over
   // the table's search fields and ANDs it, so it can only narrow the filters,
@@ -261,7 +268,7 @@ function conditionsOf(f: unknown): unknown[] | null {
 //
 // Three groups also means three independent lifetimes: clearing the rules
 // leaves the view's own conditions where they were. A domain the server
-// stamped (`src.scope`) is left out: the server applies it.
+// stamped (`src.list_scope`) is left out: the server applies it.
 export function mergeDomain(
   src: ViewSource,
   trig: Record<string, unknown>,
@@ -273,7 +280,7 @@ export function mergeDomain(
 ): unknown | undefined {
   const groups = [
     context && context.length > 0 ? context : null,
-    src.scope ? null : conditionsOf(applyTriggerVars(src.domain, trig)),
+    src.list_scope ? null : conditionsOf(applyTriggerVars(src.domain, trig)),
     conditionsOf(applyTriggerVars(src.filters, trig)),
     preset && preset.length > 0 ? preset : null,
     rules && rules.length > 0 ? rules : null,

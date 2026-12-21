@@ -27,7 +27,7 @@ export interface ViewSource {
    * With it the query names the list and the server applies the domain from
    * its own descriptor; the client sends only the trigger values it names.
    */
-  scope?: string;
+  list_scope?: string;
   /** Initial values for records created from this view (see DataForm). */
   defaults?: Record<string, unknown>;
   order_by?: string[];
