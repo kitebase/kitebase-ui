@@ -18,7 +18,7 @@
    */
   import { onMount, tick, untrack } from 'svelte';
   import type { Snippet } from 'svelte';
-  import { Check, X, Loader } from '@lucide/svelte';
+  import { Check, X, Loader, Search } from '@lucide/svelte';
   import { getConfig } from '../config';
   import { api } from '../api/client';
   import { errorText } from '$kitebase/api/envelope';
@@ -55,6 +55,8 @@
   import { onChangeKey, onChangeParams, onChangePatch } from './onChange';
   import type { Flow } from '../api/types';
   import { resolveIcon } from './icons';
+  import { buttonOf, buttonsRoom, fieldButtons } from './fieldButtons';
+  import { popupKeys } from './widgets/widget.svelte';
   import { stack as globalStack } from '$kitebase/stack/stack.svelte';
   import type { StackInstance } from '$kitebase/stack/stack.svelte';
   import { getContext } from 'svelte';
@@ -69,7 +71,7 @@
   import type {
     FormDescriptor, FormField, FormStatus, FormPhase,
     LayoutNode, SectionNode, SectionField, FillerField, ColumnDef,
-    LabelNode, TabsNode, RowNode, CollectionNode, ButtonNode, PluginNode,
+    LabelNode, TabsNode, RowNode, CollectionNode, ButtonNode, FieldButton, PluginNode,
   } from './dataform.types';
 
   // ── Props ──────────────────────────────────────────────────────────────────
@@ -321,6 +323,8 @@
   const isRequired = (field: FormField) =>
     field.required === true || holds(field.required_if, conditionContext);
   const isReadonlyByCondition = (field: FormField) => holds(field.readonly_if, conditionContext);
+  const isFieldReadonly = (field: FormField) => !isEditable || field.readonly === true
+    || lockedColumns.has(field.name) || lockedKey.has(field.name) || isReadonlyByCondition(field);
 
   // Group fields by same_row: a field with same_row:true joins the previous group.
   let fieldGroups = $derived(groupFields(flatFields));
@@ -369,7 +373,10 @@
    */
   function widthOf(field: FormField): string | number | undefined {
     if (field.width != null) return field.width;
-    return resolveWidget(field) === 'number' ? `${numberWidthCh(numberShape(field))}ch` : undefined;
+    if (resolveWidget(field) !== 'number') return undefined;
+    const digits = `${numberWidthCh(numberShape(field))}ch`;
+    const buttons = fieldButtons(field, 'number', false).length;
+    return buttons ? `calc(${digits} + ${buttonsRoom(buttons)})` : digits;
   }
 
   // CSS style for a field in a multi-field row
@@ -470,6 +477,9 @@
       e.preventDefault();
       e.stopPropagation();
       helpOpen = null;
+    } else if (!e.defaultPrevented) {
+      const [first] = buttonsOf(field);
+      if (first) popupKeys(e, { open: () => void runFieldButton(field, first) });
     }
   }
 
@@ -891,6 +901,32 @@
       if (res.flow?.info?.length) await msgbox.alert(res.flow.info.join('\n'), node.label);
     } finally {
       busyButton = null;
+    }
+  }
+
+  // ── Buttons inside a field ─────────────────────────────────────────────────
+
+  function buttonsOf(field: FormField): FieldButton[] {
+    return fieldButtons(field, resolveWidget(field), isFieldReadonly(field));
+  }
+
+  /** The button of a field that is waiting for its answer, `field.button`. */
+  let busyField = $state<string | null>(null);
+
+  async function runFieldButton(field: FormField, button: FieldButton) {
+    if (busyField || busyButton || stepping) return;
+    const node = buttonOf(field, button);
+    // Out of the field and back in: what is typed is settled first, and the
+    // widget then shows a value that comes from outside.
+    const input = document.activeElement?.closest(`[id="field-${field.name}"]`)
+      ? document.activeElement as HTMLElement : null;
+    input?.blur();
+    input?.focus();
+    busyField = node.id!;
+    try {
+      await (button.proposal ? runButtonProposal(node) : runEndpoint(node));
+    } finally {
+      busyField = null;
     }
   }
 
@@ -1562,10 +1598,10 @@
 
 <!-- ── Field content snippet ────────────────────────────────────────────── -->
 {#snippet fieldContent(field: FormField)}
-  {@const fieldReadonly = !isEditable || field.readonly === true || lockedColumns.has(field.name)
-    || lockedKey.has(field.name) || isReadonlyByCondition(field)}
+  {@const fieldReadonly = isFieldReadonly(field)}
   {@const error = errors[field.name]}
   {@const widgetType = resolveWidget(field)}
+  {@const buttons = fieldButtons(field, widgetType, fieldReadonly)}
 
   <!-- The field's keys: F1 and Escape for its help, whatever widget it has.
        `contents`, so the wrapper changes nothing in the layout. -->
@@ -1584,7 +1620,9 @@
   {/if}
 
   <!-- Widget; `highlight` sets it on a band of its own (a total) -->
-  <div id="field-{field.name}" class:kb-field-highlight={field.highlight === true}>
+  <div id="field-{field.name}" class:kb-field-highlight={field.highlight === true}
+       class:kb-field-hosts={buttons.length > 0}
+       style:--kb-field-buttons={buttons.length ? buttonsRoom(buttons.length) : null}>
     {#if widgetType === 'text' || widgetType === 'password'}
       <WidgetText
         value={draft[field.name]}
@@ -1758,6 +1796,31 @@
         readonly={fieldReadonly}
         {field}
       />
+    {/if}
+    {#if buttons.length > 0}
+      <!-- Tab skips them, as it skips the arrow of a combobox: the keyboard has
+           F4 for the first -->
+      <div class="kb-field-buttons">
+        {#each buttons as button, i (button.id)}
+          {@const Icon = resolveIcon(button.icon) ?? Search}
+          <button
+            type="button"
+            tabindex="-1"
+            class="p-1 text-kb-text-subtle hover:text-kb-text"
+            title={i === 0 ? `${button.label} (F4)` : button.label}
+            aria-label={button.label}
+            disabled={busyField !== null}
+            onmousedown={(e) => e.preventDefault()}
+            onclick={() => runFieldButton(field, button)}
+          >
+            {#if busyField === `${field.name}.${button.id}`}
+              <Loader size={16} class="animate-spin" />
+            {:else}
+              <Icon size={16} />
+            {/if}
+          </button>
+        {/each}
+      </div>
     {/if}
   </div>
 
@@ -2045,6 +2108,19 @@
     background: var(--kb-surface-subtle);
     border-radius: 0.375rem;
     padding: 0.4rem 0.6rem;
+  }
+
+  /* The buttons inside a field: the first at the end, the text stops before them */
+  .kb-field-hosts { position: relative; }
+  .kb-field-hosts :global(input) { padding-right: calc(0.75rem + var(--kb-field-buttons)); }
+  .kb-field-hosts :global(input.pr-8) { padding-right: calc(2rem + var(--kb-field-buttons)); }
+  .kb-field-buttons {
+    position: absolute;
+    right: 0.375rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: row-reverse;
   }
 
   /* height: fill. The field area is a column, the node that fills takes what

@@ -46,10 +46,28 @@ export interface FormField {
   visible_if?: Conditions;
   readonly_if?: Conditions;
   required_if?: Conditions;
+  /** What the field can ask to be filled with, drawn as icons inside it. */
+  buttons?: FieldButton[];
   // Layout
   same_row?: boolean;        // true → joins the previous field's row (inline)
   width?: number | string;   // px (number) or "30%" (string); absent → flex-1
   [key: string]: unknown;
+}
+
+/**
+ * A button inside a text or a number field: the exchange rate of the day, the
+ * name behind a VAT number. The keys are those of a button of the layout; with
+ * `proposal` the answer fills the form. The first is the one F4 runs, and sits
+ * at the end of the field, where a combobox has its arrow.
+ */
+export interface FieldButton {
+  id: string;
+  /** Shown on hover, and read by a screen reader. */
+  label: string;
+  icon?: string;
+  endpoint: string;
+  pass?: Record<string, unknown>;
+  proposal?: boolean;
 }
 
 /** A recomputation the server makes when a field changes (`FormField.on_change`). */

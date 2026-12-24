@@ -102,7 +102,9 @@
       aria-label={field.label ?? field.name}
     />
     {#if suffix}
-      <span class="absolute right-3 select-none text-sm text-kb-text-subtle">{suffix}</span>
+      <!-- Before the buttons of the field, when it has any (DataForm) -->
+      <span class="absolute select-none text-sm text-kb-text-subtle"
+            style="right: calc(0.75rem + var(--kb-field-buttons, 0rem))">{suffix}</span>
     {/if}
   </div>
 {/if}
