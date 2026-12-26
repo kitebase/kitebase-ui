@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   newAggregate, loadedAggregate, draftAggregate, addRow, removeRow, setValues, serialize,
-  liveRows, rowsOf, isDirty, cloneNode, collectionNodes, snapshot, applyRows,
+  liveRows, rowsOf, keyedValues, isDirty, cloneNode, collectionNodes, snapshot, applyRows,
   moveRows, moveRow, renumber, mergeTrees, newRow, cloneNode as clone, snapshotWithRow,
   type TreeNode,
 } from './aggregate';
@@ -273,6 +273,15 @@ describe('what a proposal reads, and what it hands back', () => {
     expect(out).toContainEqual({ op: 'delete', id: 42, values: {}, children: {} });
     expect(out).toContainEqual({ op: 'update', id: 43, values: { notes: 'second' }, children: {} });
     expect(out.find((r) => r.op === 'create')?.values).toEqual({ author_id: 5, notes: null });
+  });
+
+  it('the rows it adds have a key each, for the grid, that the save does not see', () => {
+    const agg = loadedAggregate('book_form', loaded());
+    applyRows(agg, agg.root, 'authors', [{ values: { author_id: 5 } }, { values: { author_id: 6 } }]);
+
+    const rows = liveRows(agg.root, 'authors');
+    expect(rows.map((r) => keyedValues(r, 'id').id)).toEqual([-1, -2]);
+    expect(rows.every((r) => !('id' in r.values))).toBe(true);
   });
 
   it('a row never written simply goes, and a row already going stays going', () => {

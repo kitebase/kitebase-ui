@@ -29,7 +29,7 @@
   import { api } from '$kitebase/api/client';
   import { fkSpecs, missingKeys, withLabels, type LabelCache } from './fkLabels';
   import {
-    liveRows, rowsOf, newRow, attachRow, replaceRow, removeRow, cloneNode,
+    liveRows, rowsOf, keyedValues, newRow, attachRow, replaceRow, removeRow, cloneNode,
     moveRows, moveRow,
     type Aggregate, type TreeNode,
   } from './aggregate';
@@ -63,13 +63,11 @@
   const gridStyle = $derived(height === 'fill' ? 'flex: 1; min-height: 0' : `height: ${height}`);
 
   /**
-   * The buffer's own value objects, so a confirmed edit appears without a second
-   * copy to keep in step. A deleted row stays in the buffer wearing its
-   * operation, and is not here.
+   * The buffer's own values, so a confirmed edit appears without a second copy
+   * to keep in step. A deleted row stays in the buffer wearing its operation,
+   * and is not here.
    */
-  const values = $derived(
-    liveRows(parent, node.id).map((row) => row.values as Record<string, unknown>)
-  );
+  const values = $derived(liveRows(parent, node.id).map((row) => keyedValues(row, pkField)));
 
   // ── Foreign keys, shown as what they stand for ─────────────────────────────
 
@@ -159,7 +157,7 @@
   function nodeOf(row: unknown): TreeNode | undefined {
     const data = row as Record<string, unknown>;
     return rowsOf(parent, node.id).find(
-      (candidate) => candidate.values[pkField] === data[pkField]
+      (candidate) => keyedValues(candidate, pkField)[pkField] === data[pkField]
     );
   }
 

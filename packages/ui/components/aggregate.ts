@@ -132,6 +132,15 @@ export function rowsOf(node: TreeNode, cid: string): TreeNode[] {
 }
 
 /**
+ * The values of a row with its key: a row nobody has saved may carry none (the
+ * rows of a proposal), and then goes by the id the buffer gave it. A grid tells
+ * its rows apart by key.
+ */
+export function keyedValues(row: TreeNode, pk: string): Record<string, unknown> {
+  return row.values[pk] != null ? row.values : { ...row.values, [pk]: row.id };
+}
+
+/**
  * What a grid shows: a deleted row is still in the buffer, but not on screen.
  *
  * Reads without creating. A collection nobody has added to yet is *absent*, and
