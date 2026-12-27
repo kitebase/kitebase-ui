@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   newAggregate, loadedAggregate, draftAggregate, addRow, removeRow, setValues, serialize,
-  liveRows, rowsOf, keyedValues, isDirty, cloneNode, collectionNodes, snapshot, applyRows,
+  liveRows, rowsOf, keyedValues, isDirty, hasContent, cloneNode, collectionNodes, snapshot, applyRows,
   moveRows, moveRow, renumber, mergeTrees, newRow, cloneNode as clone, snapshotWithRow,
   type TreeNode,
 } from './aggregate';
@@ -207,6 +207,17 @@ describe('dirty and copies', () => {
 
     setValues(rowsOf(agg.root, 'authors')[0], { notes: 'second' });
     expect(isDirty(agg.root)).toBe(true);
+  });
+
+  it('a new record is dirty, but holds nothing until a row is added', () => {
+    const agg = loadedAggregate('book_form', loaded());
+    expect(hasContent(agg.root)).toBe(false);
+    agg.root.op = 'create';
+    agg.root.children = {};
+    expect(isDirty(agg.root)).toBe(true);
+    expect(hasContent(agg.root)).toBe(false);
+    agg.root.children = { authors: [{ ...cloneNode(agg.root), children: {} }] };
+    expect(hasContent(agg.root)).toBe(true);
   });
 
   it('leaves the buffer alone until a copy is handed back', () => {

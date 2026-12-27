@@ -60,8 +60,9 @@
   import { stack as globalStack } from '$kitebase/stack/stack.svelte';
   import type { StackInstance } from '$kitebase/stack/stack.svelte';
   import { getContext } from 'svelte';
+  import { FRAMES, holdUnsaved } from '$kitebase/stack/unsaved';
   import {
-    isDirty, liveRows, snapshot, snapshotWithRow, applyRows,
+    hasContent, isDirty, liveRows, snapshot, snapshotWithRow, applyRows,
     type Aggregate, type TreeNode, type RowPatch, type RowPlace,
   } from './aggregate';
   import { resolveRecordTokens } from './record';
@@ -332,10 +333,12 @@
   // dirty: JSON comparison — $state proxy reads all props correctly.
   // The buffer counts too: confirming a grandchild must leave the root dirty, or
   // one closes the whole thing convinced nothing was changed (§12).
+  let changed = $derived(JSON.stringify(draft) !== JSON.stringify(original));
   let dirty = $derived(
-    JSON.stringify(draft) !== JSON.stringify(original)
-    || (buffer ? isDirty(buffer.node) : false)
+    changed || (buffer ? isDirty(buffer.node) : false)
   );
+  // What leaving would lose: an untouched new record is dirty, and loses nothing.
+  let unsaved = $derived(changed || (buffer ? hasContent(buffer.node) : false));
 
   // Its turns, for whoever holds the form: the first change, and clean again
   let wasDirty = false;
@@ -345,6 +348,12 @@
     wasDirty = now;
     untrack(() => onEvent?.('form_dirty', { dirty: now }));
   });
+
+  // Asked when the frame is left by another way than Cancel. The parameters of a
+  // panel are a form too, with nothing to save and nothing to lose.
+  const frames = getContext<string[]>(FRAMES) ?? [];
+  onMount(() => holdUnsaved(frames, () =>
+    unsaved && isEditable && (!persist || isModelMode || !!view.source?.save_endpoint)));
 
   // Trigger not yet arrived for a trigger-dependent async form
   let waitingForTrigger = $derived(isAsyncMode && hasTriggerDeps && trigger === undefined);
@@ -1236,7 +1245,7 @@
 
   async function handleCancel() {
     if (confirming) return;
-    if (dirty) {
+    if (unsaved) {
       confirming = true;
       try {
         if (!(await msgbox.confirm(_('The changes to this record will be lost.'), _('Unsaved changes'),

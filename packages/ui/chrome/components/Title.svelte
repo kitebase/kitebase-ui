@@ -3,6 +3,7 @@
   import { authStore } from '../../auth/store.svelte';
   import { serverConfig } from '../../api/serverConfig.svelte';
   import { _ } from '../../i18n';
+  import { goHome } from '../home.svelte';
   import { stack as globalStack, type StackInstance } from '../../stack/stack.svelte';
 
   // The app title, from config.yaml `title`, and `client.header.subtitle`
@@ -16,7 +17,7 @@
 </script>
 
 <button type="button" class="kb-title" class:kb-title-stacked={header.height}
-        onclick={() => stack.clear()} title={_('Back to home')}>
+        onclick={() => goHome(stack)} title={_('Back to home')}>
   <span class="kb-title-main">{title}</span>
   {#if header.subtitle}<span class="kb-title-sub">{header.subtitle}</span>{/if}
 </button>

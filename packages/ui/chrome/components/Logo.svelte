@@ -4,6 +4,7 @@
   import { authStore } from '../../auth/store.svelte';
   import { iconOf } from '../../auth/host';
   import { layout } from '../layout.svelte';
+  import { goHome } from '../home.svelte';
   import { stack as globalStack, type StackInstance } from '../../stack/stack.svelte';
 
   // The app's mark (`client.icon`, `client.icon_dark` on the dark palette), drawn at the header's height with its own
@@ -14,7 +15,7 @@
   const stack = getContext<StackInstance>('kb:stack') ?? globalStack;
 </script>
 
-<button type="button" class="kb-logo" class:kb-logo-image={icon} onclick={() => stack.clear()}
+<button type="button" class="kb-logo" class:kb-logo-image={icon} onclick={() => goHome(stack)}
         title={_('Back to home')} aria-label={_('Back to home')}>
   {#if icon}<img src={icon} alt="" />{:else}K{/if}
 </button>

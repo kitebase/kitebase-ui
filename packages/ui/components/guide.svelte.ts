@@ -8,6 +8,7 @@
  */
 import { get } from 'svelte/store';
 import { stack } from '../stack/stack.svelte';
+import { tabs } from '../chrome/tabs';
 
 export interface GuideRequest {
   /** The pages open, from the bottom; empty at home, which has the head of the manual. */
@@ -44,7 +45,9 @@ export function framePage(props: Record<string, unknown> | undefined): string | 
 }
 
 export function openPages(): string[] {
-  return get(stack)
+  // With tabs, the pages of the one in front; none in front is the home
+  const shown = get(tabs).enabled ? tabs.activeTab()?.stack : stack;
+  return (shown ? get(shown) : [])
     .map((frame) => framePage(frame.props))
     .filter((id): id is string => !!id);
 }

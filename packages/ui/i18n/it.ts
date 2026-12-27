@@ -251,6 +251,11 @@ registerTranslations('it', {
   'Expand all':               'Espandi tutto',
   'Dark theme':               'Tema scuro',
   'Light theme':              'Tema chiaro',
+  'Page':                     'Pagina',
+  'Close the tab':            'Chiudi la scheda',
+  'New tab on the home':      'Nuova scheda sulla home',
+  '{n} tabs are open: close one first':
+    'Ci sono {n} schede aperte: chiudine una',
   'Open a new tab':           'Apri una nuova scheda',
   'Working date changed to {date} in another tab':
     'Data operativa cambiata in {date} da un\'altra scheda',

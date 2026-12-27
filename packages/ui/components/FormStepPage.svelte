@@ -10,10 +10,16 @@
   import { _ } from '../i18n';
   import { stack as globalStack } from '$kitebase/stack/stack.svelte';
   import type { StackInstance } from '$kitebase/stack/stack.svelte';
+  import { FRAMES, mayLeave } from '$kitebase/stack/unsaved';
   import DataForm from './DataForm.svelte';
   import type { FormDescriptor } from './dataform.types';
 
   const stack = getContext<StackInstance>('kb:stack') ?? globalStack;
+  const frame = (getContext<string[]>(FRAMES) ?? []).slice(-1);
+
+  async function back() {
+    if (await mayLeave(frame)) stack.pop(null);
+  }
 
   interface Props {
     view: FormDescriptor;
@@ -28,7 +34,7 @@
   <div class="kb-form-step-header">
     <button
       class="kb-form-step-back"
-      onclick={() => stack.pop(null)}
+      onclick={back}
       title={_('Cancel')}
       aria-label={_('Cancel')}
     >←</button>

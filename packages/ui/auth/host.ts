@@ -19,6 +19,8 @@ export interface ClientInfo {
   /** The app's name (`title` in config.yaml), and what its own login page shows. */
   title?: string | null;
   signin?: { subtitle?: string; hint?: string };
+  /** `client.tabs`: false for a single work area; a tab for each work otherwise. */
+  tabs?: boolean;
   /** The look (`client.icon`, `client.favicon`, `client.header`): images as data URLs. */
   icon?: string | null;
   icon_dark?: string | null;

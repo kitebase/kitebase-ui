@@ -32,6 +32,7 @@
   import { _ } from '../i18n';
   import { stack as globalStack } from '$kitebase/stack/stack.svelte';
   import type { StackInstance } from '$kitebase/stack/stack.svelte';
+  import { FRAMES, mayLeave } from '$kitebase/stack/unsaved';
   import { api } from '$kitebase/api/client';
   import { errorText } from '$kitebase/api/envelope';
   import DataForm from './DataForm.svelte';
@@ -54,6 +55,7 @@
   import { msgbox } from './msgbox.svelte';
 
   const stack = getContext<StackInstance>('kb:stack') ?? globalStack;
+  const frame = (getContext<string[]>(FRAMES) ?? []).slice(-1);
 
   let {
     formId = undefined,
@@ -433,6 +435,11 @@
     }
   }
 
+  /** The arrow of the header; the form's own Cancel has already asked. */
+  async function back() {
+    if (await mayLeave(frame)) handleCancel();
+  }
+
   function handleCancel() {
     if (asked?.descriptor.on_new?.layout?.length && aggregate?.root.op === 'create') {
       backToStep();
@@ -448,7 +455,7 @@
   <div class="kb-form-view-header">
     <button
       class="kb-form-view-back"
-      onclick={handleCancel}
+      onclick={back}
       title={_('Back to list')}
       aria-label={_('Back')}
     >

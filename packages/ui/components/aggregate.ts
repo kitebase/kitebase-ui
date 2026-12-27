@@ -158,6 +158,16 @@ export function isDirty(node: TreeNode): boolean {
 }
 
 /**
+ * Whether closing the form on this node loses something the tree holds. A new
+ * record is dirty from birth, since it has to be saved, but until something is
+ * put in it there is nothing to lose: what was typed the form knows by itself.
+ */
+export function hasContent(node: TreeNode): boolean {
+  if (node.op !== 'create') return isDirty(node);
+  return Object.values(node.children).some((rows) => rows.some(isDirty));
+}
+
+/**
  * A deep copy — a child frame edits its own and the parent replaces it on confirm.
  *
  * Written out rather than `structuredClone`, which throws on a node that lives in

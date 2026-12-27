@@ -10,6 +10,7 @@
   import { api } from '$kitebase/api/client';
   import { errorText } from '$kitebase/api/envelope';
   import { stack as globalStack, type StackInstance } from '$kitebase/stack/stack.svelte';
+  import { FRAMES, mayLeave } from '$kitebase/stack/unsaved';
   import PanelRenderer from './PanelRenderer.svelte';
 
   interface Props {
@@ -28,9 +29,15 @@
   setContext('kb:page', panelId);
 
   // A page opened over another one has a way back to it, as a form has; one a
-  // menu opens is the bottom of its stack, and has nowhere to go back to.
+  // menu opens is the bottom of its stack, and has nowhere to go back to, unless
+  // the stack is a tab's: there going back closes the tab.
   const stack = getContext<StackInstance>('kb:stack') ?? globalStack;
-  const overAnother = stack.length > 1;
+  const hasBack = stack.length > 1 || getContext<boolean>('kb:closable') === true;
+  const frame = (getContext<string[]>(FRAMES) ?? []).slice(-1);
+
+  async function back() {
+    if (await mayLeave(frame)) stack.pop();
+  }
 
   let panel = $state<Record<string, unknown> | null>(null);
   let error = $state<string | null>(null);
@@ -84,6 +91,6 @@
       </div>
     </div>
   {:else if panel}
-    <PanelRenderer {panel} {trigger} onBack={overAnother ? () => stack.pop() : undefined} />
+    <PanelRenderer {panel} {trigger} onBack={hasBack ? back : undefined} />
   {/if}
 </div>

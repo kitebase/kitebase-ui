@@ -24,6 +24,8 @@ import MenuCollapse from './components/MenuCollapse.svelte';
 import NewTab from './components/NewTab.svelte';
 import ThemeToggle from './components/ThemeToggle.svelte';
 import WorkArea from './components/WorkArea.svelte';
+import WorkAreaSingle from './components/WorkAreaSingle.svelte';
+import WorkAreaTabs from './components/WorkAreaTabs.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const registry: Record<string, Component<any>> = {
@@ -41,6 +43,8 @@ export const registry: Record<string, Component<any>> = {
   'new-tab': NewTab,
   'theme-toggle': ThemeToggle,
   'work-area': WorkArea,
+  'work-area-single': WorkAreaSingle,
+  'work-area-tabs': WorkAreaTabs,
   // Declared but not yet implemented (slots stay empty if referenced):
   //   'menu-dropdown', 'quickbar', 'tenant-badge', 'notifications', 'communications'
 };

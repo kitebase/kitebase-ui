@@ -27,7 +27,7 @@
   });
 
   const bp = $derived(blueprints[composition?.blueprint ?? blueprint] ?? blueprints.classic);
-  const areas = $derived(composition?.areas ?? bp.defaults.areas);
+  const areas = $derived({ ...bp.defaults.areas, ...composition?.areas });
   const BlueprintComponent = $derived(bp.component);
 
   // What the plugins put beside the status line (`chrome_areas.status` in

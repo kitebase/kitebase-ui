@@ -8,6 +8,7 @@
    * whatever was open before.
    */
   import { api } from '$kitebase/api/client';
+  import { _t } from '$kitebase/i18n';
   import { errorText } from '$kitebase/api/envelope';
   import { getContext } from 'svelte';
   import { stack as globalStack, type StackInstance } from '$kitebase/stack/stack.svelte';
@@ -15,7 +16,8 @@
   import { resolveIcon } from './icons';
   import { msgbox } from './msgbox.svelte';
   import { applyResult } from './resultAction';
-  import { home } from '../chrome/home.svelte';
+  import { tabs } from '../chrome/tabs';
+  import { home, leaveStack } from '../chrome/home.svelte';
   import { layout, type TreeControl } from '../chrome/layout.svelte';
 
   interface MenuNode {
@@ -45,7 +47,10 @@
 
   let items = $state<MenuNode[]>([]);
   let error = $state<string | null>(null);
-  let activeId = $state<string | null>(null);
+  let openedId = $state<string | null>(null);
+  // With tabs, the entry of the one in front
+  const activeId = $derived($tabs.enabled
+    ? $tabs.list.find((t) => t.id === $tabs.active)?.key ?? null : openedId);
   let expanded = $state<Set<string>>(new Set());
   /** The item whose operation is running: it must not be clicked twice. */
   let running = $state<string | null>(null);
@@ -103,12 +108,18 @@
     expanded = next;
   }
 
-  async function open(node: MenuNode) {
+  async function open(node: MenuNode, copy = false) {
     if (node.action === 'endpoint') return runEndpoint(node);
     if (node.action === 'url') return openUrl(node);
     if (node.action !== 'stack_push' || !node.panel) return;
-    activeId = node.id;
-    stack.clear();
+    if ($tabs.enabled) {
+      if (!tabs.open({ key: node.id, label: node.label }, [PanelPage, { panelId: node.panel }], copy)) {
+        void msgbox.alert(_t('{n} tabs are open: close one first', { n: tabs.max }));
+      }
+      return;
+    }
+    if (!(await leaveStack(stack))) return;
+    openedId = node.id;
     stack.push(PanelPage, { panelId: node.panel });
   }
 
@@ -138,7 +149,9 @@
     running = node.id;
     try {
       const res = await api.endpoint(node.op as string, (node.params ?? {}) as Record<string, unknown>);
-      await applyResult(res, { title: node.label, stack });
+      await applyResult(res, {
+        title: node.label, stack: $tabs.enabled ? tabs.opener(node.label) : stack,
+      });
     } catch (e) {
       await msgbox.error(e instanceof Error ? e.message : String(e), undefined, node.label);
     } finally {
@@ -147,7 +160,7 @@
   }
 
   // Back home (the logo, the title) nothing in the menu is open any more.
-  $effect(() => stack.subscribe((pages) => { if (pages.length === 0) activeId = null; }));
+  $effect(() => stack.subscribe((pages) => { if (pages.length === 0) openedId = null; }));
 
   // Keyed on what it fetches: an effect re-runs whenever anything it read
   // changes, which with spread props includes "the parent re-rendered". Here a
@@ -179,7 +192,8 @@
           class:opacity-60={running === node.id}
           style="padding-left: {8 + depth * 14}px"
           disabled={running === node.id}
-          onclick={() => (isGroup ? toggle(node.id) : open(node))}
+          onclick={(e) => (isGroup ? toggle(node.id) : open(node, e.ctrlKey || e.metaKey))}
+          onauxclick={(e) => { if (e.button === 1 && !isGroup) { e.preventDefault(); void open(node, true); } }}
         >
           {#if Icon}
             <Icon size={15} class="shrink-0 text-kb-text-muted" />

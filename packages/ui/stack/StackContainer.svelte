@@ -1,26 +1,42 @@
 <script lang="ts">
   import { beforeNavigate } from '$app/navigation';
-  import { setContext, untrack } from 'svelte';
+  import { getContext, setContext, untrack } from 'svelte';
   import { stack as globalStack } from './stack.svelte';
   import type { StackInstance } from './stack.svelte';
+  import StackFrame from './StackFrame.svelte';
+  import { mayLeave } from './unsaved';
   import { fly } from 'svelte/transition';
 
   interface Props {
     stack?: StackInstance;
     onExit?: () => void;
+    /** False behind another tab: Back is then for the one in front. */
+    active?: boolean;
+    /** Going back from the first page closes what holds this stack (a tab). */
+    closable?: boolean;
   }
 
-  let { stack = globalStack, onExit }: Props = $props();
+  let { stack = globalStack, onExit, active = true, closable = false }: Props = $props();
 
   // The stack instance is stable (never replaced, only its internal state changes).
   // untrack: tell Svelte we intentionally capture the initial prop value here.
   setContext('kb:stack', untrack(() => stack));
 
+  setContext('kb:closable', untrack(() => closable));
+
+  // Seen on the screen: a stack nested in a page is as much as its page is.
+  const outer = getContext<(() => boolean) | undefined>('kb:shown');
+  const shown = () => active && (outer?.() ?? true);
+  setContext('kb:shown', shown);
+
   // Pop on browser Back whenever the stack has pages; let SvelteKit navigate when empty.
   beforeNavigate(({ type, cancel }) => {
-    if (type === 'popstate' && stack.length > 0) {
+    if (type === 'popstate' && shown() && stack.length > 0) {
       cancel();
-      stack.pop();
+      const top = $stack[$stack.length - 1].id;
+      void mayLeave([top]).then((yes) => {
+        if (yes && $stack[$stack.length - 1]?.id === top) stack.pop();
+      });
     }
   });
 
@@ -32,13 +48,12 @@
 
 <div class="stack-container">
   {#each $stack as page, i (page.id)}
-    {@const Component = page.component}
     <div
       class="stack-page"
       class:covered={i < $stack.length - 1}
       transition:fly={{ x: 300, duration: 200 }}
     >
-      <Component {...page.props} />
+      <StackFrame id={page.id} component={page.component} props={page.props} />
     </div>
   {/each}
 </div>
