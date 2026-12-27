@@ -21,9 +21,12 @@
 import { jwtDecode } from 'jwt-decode';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
-import { api } from '../api/client';
+import { api, TOKEN_KEY } from '../api/client';
 import { config } from '../config';
 import { hostPage, nextOf, startToken, type ClientInfo } from './host';
+import { contextChange } from './tabs';
+import { statusBar } from '../status/statusBar.svelte';
+import { _t } from '../i18n';
 import type { UserContext, LoginCredentials, ContextUpdate } from '../api/types';
 
 /** Today as local YYYY-MM-DD (not UTC), like the server's default op_date. */
@@ -36,6 +39,8 @@ class AuthStore {
   error = $state<string | null>(null);
   // The `client` section of /info, read once by start(): who logs people in.
   client = $state<ClientInfo | null>(null);
+  // The status line this store wrote about another tab, to take it back.
+  private _notice: string | null = null;
   hostLogin = $derived(this.client?.login ?? null);
 
   constructor() {
@@ -53,6 +58,11 @@ class AuthStore {
         this.error = 'Session expired. Please sign in again.';
         if (this.hostLogin) this.toLogin();
         else goto(resolve('/'));
+      });
+
+      // Another tab wrote the token (the event never fires in the one that did).
+      window.addEventListener('storage', (e) => {
+        if (e.key === TOKEN_KEY && e.newValue) this._followToken(e.newValue);
       });
     }
   }
@@ -117,6 +127,28 @@ class AuthStore {
     }
   }
 
+  /** Follow a token written by another tab, and say what changed under this one. */
+  private _followToken(token: string): void {
+    const before = this.user;
+    if (!before) return;
+    this._applyToken(token);
+    if (!this.user) return;
+    const change = contextChange(before, this.user, localToday());
+    if (change === 'user') {
+      this._notify(_t('Signed in as {user} in another tab: reload the page', { user: this.user.username }));
+    } else if (change === 'date') {
+      const date = new Date(this.opDate + 'T00:00:00').toLocaleDateString(undefined, {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+      this._notify(_t('Working date changed to {date} in another tab', { date }));
+    }
+  }
+
+  private _notify(text: string): void {
+    statusBar.set(text, 'warning');
+    this._notice = text;
+  }
+
   /**
    * Restore session from localStorage on app startup.
    * Call from onMount in the root layout.
@@ -174,6 +206,9 @@ class AuthStore {
       const res = await api.updateContext(context);
       if (res.status === 'success' && res.token) {
         this._applyToken(res.token);
+        // Changed from here: what another tab had done is no news any more.
+        if (this._notice && statusBar.current?.text === this._notice) statusBar.clear();
+        this._notice = null;
         return true;
       }
       return false;

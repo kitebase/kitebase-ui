@@ -251,6 +251,11 @@ registerTranslations('it', {
   'Expand all':               'Espandi tutto',
   'Dark theme':               'Tema scuro',
   'Light theme':              'Tema chiaro',
+  'Open a new tab':           'Apri una nuova scheda',
+  'Working date changed to {date} in another tab':
+    'Data operativa cambiata in {date} da un\'altra scheda',
+  'Signed in as {user} in another tab: reload the page':
+    'Accesso come {user} da un\'altra scheda: ricarica la pagina',
 
   // field help
   'Help':                     'Aiuto',

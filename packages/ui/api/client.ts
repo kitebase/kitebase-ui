@@ -19,7 +19,7 @@ import type { ClientInfo } from '../auth/host';
 import { filenameOf } from './disposition';
 import { errorOf } from './envelope';
 
-const TOKEN_KEY = 'kitebase_token';
+export const TOKEN_KEY = 'kitebase_token';
 const TIMEOUT = 10000;
 // A file is built while the request waits: an export at its ceiling takes
 // seconds, not the fraction of a second a query does.
