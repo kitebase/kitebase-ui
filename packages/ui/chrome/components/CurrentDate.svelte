@@ -1,5 +1,6 @@
 <script lang="ts">
   import { authStore } from '$kitebase/auth/store.svelte';
+  import { _ } from '$kitebase/i18n';
 
   // Operational ("working") date. It follows today until the user picks one;
   // picking reissues the token via updateContext with op_date, so every
@@ -8,6 +9,9 @@
 
   const opDate = $derived(authStore.opDate);
   const isOverridden = $derived(authStore.opDateChosen);
+
+  // A year still being typed is a date of the first centuries
+  const MIN = '1900-01-01';
 
   let editing = $state(false);
   let draft = $state('');
@@ -25,25 +29,31 @@
     editing = true;
   }
 
-  async function commit(value: string) {
+  // Every segment typed and every move in the calendar is a change of value: the
+  // date is taken on Enter or on leaving the field, never on a change.
+  async function commit() {
+    if (!editing) return;
     editing = false;
-    if (value && value !== opDate) {
-      await authStore.updateContext({ op_date: value });
+    if (draft && draft >= MIN && draft !== opDate) {
+      await authStore.updateContext({ op_date: draft });
     }
+  }
+
+  function onkeydown(e: KeyboardEvent) {
+    if (e.key === 'Enter') void commit();
+    else if (e.key === 'Escape') editing = false;
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
   }
 
   async function resetToday() {
     if (isOverridden) await authStore.updateContext({ op_date: null });
   }
 
-  // Focus + open the native picker as soon as the input mounts (attachment).
-  function pick(node: HTMLInputElement) {
+  // On the first segment, ready to type; the calendar opens from its icon.
+  function focus(node: HTMLInputElement) {
     node.focus();
-    try {
-      node.showPicker?.();
-    } catch {
-      /* showPicker needs user activation; the click that opened us provides it */
-    }
   }
 </script>
 
@@ -53,17 +63,20 @@
       type="date"
       class="kb-date-input"
       bind:value={draft}
-      {@attach pick}
-      onchange={() => commit(draft)}
-      onblur={() => (editing = false)}
+      min={MIN}
+      aria-label={_('Working date')}
+      title={_('Enter to confirm, Esc to cancel')}
+      {@attach focus}
+      {onkeydown}
+      onblur={commit}
     />
   {:else}
-    <button type="button" class="kb-date-btn" onclick={open} title="Data operativa">
+    <button type="button" class="kb-date-btn" onclick={open} title={_('Working date')}>
       <span class="kb-date-dot"></span>
       <span>{label}</span>
     </button>
     {#if isOverridden}
-      <button type="button" class="kb-date-reset" onclick={resetToday} title="Torna a oggi">
+      <button type="button" class="kb-date-reset" onclick={resetToday} title={_('Back to today')}>
         ↺
       </button>
     {/if}

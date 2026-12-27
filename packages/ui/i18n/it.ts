@@ -13,6 +13,9 @@ registerTranslations('it', {
   'The choices could not be loaded': 'Non è stato possibile caricare le scelte',
   'Invalid time: 930, 9.30, 9:30': 'Ora non valida: 930, 9.30, 9:30',
   'Open the calendar':        'Apri il calendario',
+  'Working date':             'Data operativa',
+  'Back to today':            'Torna a oggi',
+  'Enter to confirm, Esc to cancel': 'Invio conferma, Esc annulla',
   'time':                     'ora',
 
   // form states

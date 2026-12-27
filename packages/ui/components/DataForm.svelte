@@ -829,7 +829,9 @@
       formId: opens.type === 'form' ? (opens.page as string) : undefined,
       descriptor: opens.type === 'collection' ? collectionFrame(opens as CollectionNode) : undefined,
       title: node.label,
-      data: { ...draft },
+      // Without the `transient` fields: the other face does not know them as such,
+      // and would confirm them into the record
+      data: savedValues(),
       buffer,
       onSaved: (values: Record<string, unknown>) => {
         // Only what moved: the frame hands back the whole record it was given,
