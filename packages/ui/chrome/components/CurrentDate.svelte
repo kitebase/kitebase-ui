@@ -1,6 +1,6 @@
 <script lang="ts">
   import { authStore } from '$kitebase/auth/store.svelte';
-  import { _ } from '$kitebase/i18n';
+  import { _, formatLocale } from '$kitebase/i18n';
 
   // Operational ("working") date. It follows today until the user picks one;
   // picking reissues the token via updateContext with op_date, so every
@@ -17,7 +17,7 @@
   let draft = $state('');
 
   const label = $derived(
-    new Date(opDate + 'T00:00:00').toLocaleDateString(undefined, {
+    new Date(opDate + 'T00:00:00').toLocaleDateString(formatLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

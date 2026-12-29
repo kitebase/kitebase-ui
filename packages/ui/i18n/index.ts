@@ -23,6 +23,15 @@ export async function loadLocale(locale: string): Promise<void> {
   }
 }
 
+/**
+ * The language dates and numbers are written in: the application's
+ * `format_locale`, or undefined, which every Intl function reads as the
+ * browser's own. Not the language of the labels, which is `locale`.
+ */
+export function formatLocale(): string | undefined {
+  return serverConfig.config?.format_locale ?? undefined;
+}
+
 /** Translate a fixed string. Falls back to the English key if no translation found. */
 export function _(key: string): string {
   const locale = serverConfig.config?.locale ?? 'en';

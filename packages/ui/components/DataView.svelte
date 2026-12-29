@@ -18,7 +18,7 @@
    */
   import { commandApplies } from './commandWhen';
   import { untrack, getContext } from 'svelte';
-  import { _, _t } from '../i18n';
+  import { _, _t, formatLocale } from '../i18n';
   import { visibleButtons } from './navigator.visibility';
   import DataViewNavigator from './DataViewNavigator.svelte';
   import DataViewTable from './DataViewTable.svelte';
@@ -402,7 +402,7 @@
   const formatBoardSum = $derived.by(() => {
     const col = view.kanban?.sum ? sourceColumn(view.kanban.sum) : undefined;
     const shape = numberShape({ ...(col ?? {}), widget: serverConfig.resolveWidget(String(col?.type ?? '')) ?? undefined });
-    return (n: number) => formatNumber(n, shape);
+    return (n: number) => formatNumber(n, shape, formatLocale());
   });
 
   /** What a record added on the board starts from: its first column, within the value shown. */

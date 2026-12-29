@@ -3,8 +3,8 @@
  *
  * Typed bare, without thousands separators, so the point and the comma can
  * both be the decimal separator: `12,5` and `12.5` are the same number, from
- * the main keyboard or the keypad. Shown in the browser's language, as the
- * dates are, rounded to the column's `scale`.
+ * the main keyboard or the keypad. Shown in the language the caller
+ * passes (`formatLocale()`), as the dates are, rounded to the column's `scale`.
  *
  * Plain functions over values, so they are tested without a component.
  */

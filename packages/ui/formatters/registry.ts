@@ -18,6 +18,7 @@
  *   - Unknown formatters fall back to generic { args: [...] }.
  */
 
+import { formatLocale } from '../i18n';
 import { MEDIA_FORMATTERS } from './media';
 import { refset, refsetParams } from './refset';
 
@@ -43,16 +44,16 @@ function _parseDate(val: unknown): Date | null {
 // shown only where a column asks for them (`granularity: second`), the same
 // word the form's widget reads.
 function _datetimeText(d: Date, granularity?: string): string {
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(formatLocale(), {
     year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
     ...(granularity === 'second' ? { second: '2-digit' } : {}),
   });
 }
 
 const DATE_FORMATTERS: Record<string, CellFormatter> = {
-  date:     (cell) => { const d = _parseDate(cell.getValue()); return d ? d.toLocaleDateString()  : String(cell.getValue() ?? ''); },
+  date:     (cell) => { const d = _parseDate(cell.getValue()); return d ? d.toLocaleDateString(formatLocale()) : String(cell.getValue() ?? ''); },
   datetime: (cell, params) => { const d = _parseDate(cell.getValue()); return d ? _datetimeText(d, params?.granularity) : String(cell.getValue() ?? ''); },
-  time:     (cell) => { const d = _parseDate(cell.getValue()); return d ? d.toLocaleTimeString()  : String(cell.getValue() ?? ''); },
+  time:     (cell) => { const d = _parseDate(cell.getValue()); return d ? d.toLocaleTimeString(formatLocale()) : String(cell.getValue() ?? ''); },
 };
 
 // A set of codes arrives as a list: shown as the codes, comma separated, the

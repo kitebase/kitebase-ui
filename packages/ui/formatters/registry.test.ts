@@ -1,5 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { resolveFormatter } from './registry';
+
+const declared = vi.hoisted(() => ({ locale: undefined as string | undefined }));
+vi.mock('../i18n', () => ({ formatLocale: () => declared.locale }));
+afterEach(() => { declared.locale = undefined; });
 
 const cell = (value: unknown) => ({ getValue: () => value });
 const show = (rawFmt: string, value: unknown) => {
@@ -21,6 +25,20 @@ describe('datetime', () => {
 
   it('leaves an empty value empty', () => {
     expect(show('datetime', null)).toBe('');
+  });
+});
+
+describe('the format locale of the application', () => {
+  it('decides the order of a date, whatever the browser', () => {
+    declared.locale = 'it';
+    expect(show('date', '2026-12-05')).toMatch(/^0?5\/12\/2026$/);
+    expect(show('datetime', '2026-12-05T18:34:31')).toContain('05/12/2026');
+    declared.locale = 'en-US';
+    expect(show('date', '2026-12-05')).toMatch(/^12\/0?5\/2026$/);
+  });
+
+  it('leaves it to the browser when none is declared', () => {
+    expect(show('date', '2026-12-05')).toBe(new Date('2026-12-05T00:00:00').toLocaleDateString());
   });
 });
 

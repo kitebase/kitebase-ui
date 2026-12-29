@@ -15,7 +15,7 @@
   import type { FileEntry, FileSource } from '../../api/fileSource';
   import { filesSource } from '../../api/filesSource';
   import { mediaUrl } from '../../api/media';
-  import { _, _t } from '../../i18n';
+  import { _, _t, formatLocale } from '../../i18n';
   import { errorText } from '$kitebase/api/envelope';
   import { acceptAttr, sizeText } from './media';
   import { viewerOf, type Viewer } from './viewers';
@@ -160,7 +160,7 @@
   }
 
   function dateText(seconds: number | undefined): string {
-    return seconds ? new Date(seconds * 1000).toLocaleDateString() : '';
+    return seconds ? new Date(seconds * 1000).toLocaleDateString(formatLocale()) : '';
   }
 </script>
 

@@ -236,6 +236,8 @@ export type FormAreas = Record<string, FormAreaItem[]>;
 export interface ServerConfigData {
   dataview?: DataviewConfig;
   locale?: string;
+  /** How dates and numbers are written; null = as the browser does. */
+  format_locale?: string | null;
   [key: string]: unknown;
 }
 

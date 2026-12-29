@@ -26,7 +26,7 @@ import { config } from '../config';
 import { hostPage, nextOf, startToken, type ClientInfo } from './host';
 import { contextChange } from './tabs';
 import { statusBar } from '../status/statusBar.svelte';
-import { _t } from '../i18n';
+import { _t, formatLocale } from '../i18n';
 import type { UserContext, LoginCredentials, ContextUpdate } from '../api/types';
 
 /** Today as local YYYY-MM-DD (not UTC), like the server's default op_date. */
@@ -137,7 +137,7 @@ class AuthStore {
     if (change === 'user') {
       this._notify(_t('Signed in as {user} in another tab: reload the page', { user: this.user.username }));
     } else if (change === 'date') {
-      const date = new Date(this.opDate + 'T00:00:00').toLocaleDateString(undefined, {
+      const date = new Date(this.opDate + 'T00:00:00').toLocaleDateString(formatLocale(), {
         day: '2-digit', month: '2-digit', year: 'numeric'
       });
       this._notify(_t('Working date changed to {date} in another tab', { date }));

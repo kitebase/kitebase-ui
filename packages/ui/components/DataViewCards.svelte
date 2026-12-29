@@ -20,7 +20,7 @@
   import type { CardConfig } from './dataview.types';
   import { rowTones, toneOf, type ColumnTone } from './tone';
   import { mediaUrl } from '../api/media';
-  import { _ } from '../i18n';
+  import { _, formatLocale } from '../i18n';
   import { ImageOff } from '@lucide/svelte';
 
   interface Props {
@@ -51,7 +51,7 @@
     if (typeof value === 'boolean') return value ? _('Yes') : _('No');
     if (typeof value === 'string' && ISO_DATE.test(value)) {
       const d = new Date(value);
-      if (!isNaN(d.getTime())) return value.length > 10 ? d.toLocaleString() : d.toLocaleDateString();
+      if (!isNaN(d.getTime())) return value.length > 10 ? d.toLocaleString(formatLocale()) : d.toLocaleDateString(formatLocale());
     }
     if (typeof value === 'object') return JSON.stringify(value);
     return String(value);

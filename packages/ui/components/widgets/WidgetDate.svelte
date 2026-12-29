@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { DatePicker } from 'bits-ui';
-  import { _ } from '../../i18n';
+  import { _, formatLocale } from '../../i18n';
   import { parseDate, type DateValue } from '@internationalized/date';
   import type { FormField } from '../dataform.types';
   import { popupKeys, dispatchEnter } from './widget.svelte';
@@ -93,8 +93,9 @@
     dispatchEnter(e);
   }
 
-  // The browser's language, as numbers and grids follow it
-  const locale = typeof navigator === 'undefined' ? 'en' : navigator.language;
+  // As numbers and grids are written. The picker wants a name even when it is
+  // the browser's: its own default is English.
+  const locale = $derived(formatLocale() ?? (typeof navigator === 'undefined' ? 'en' : navigator.language));
 
   // Display helpers
   let displayValue = $derived.by(() => {

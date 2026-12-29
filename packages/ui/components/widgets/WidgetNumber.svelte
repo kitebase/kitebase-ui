@@ -10,6 +10,7 @@
    */
   import { untrack } from 'svelte';
   import type { FormField } from '../dataform.types';
+  import { formatLocale } from '../../i18n';
   import { dispatchEnter } from './widget.svelte.ts';
   import { numberShape, parseNumber, typeable, roundTo, formatNumber, editText } from './number';
 
@@ -38,10 +39,10 @@
   let typed = $state('');
   // Whether the person typed since the field took the focus
   let touched = false;
-  const shown = $derived(focused ? typed : formatNumber(numeric, shape));
+  const shown = $derived(focused ? typed : formatNumber(numeric, shape, formatLocale()));
 
   function handleFocus() {
-    typed = editText(numeric, shape);
+    typed = editText(numeric, shape, formatLocale());
     touched = false;
     focused = true;
   }
@@ -52,7 +53,7 @@
   // empty text it had on entering.
   $effect(() => {
     const n = numeric;
-    if (untrack(() => focused) && !touched) typed = editText(n, shape);
+    if (untrack(() => focused) && !touched) typed = editText(n, shape, formatLocale());
   });
 
   // Only a value that changed is handed on: passing through an empty field
@@ -82,7 +83,7 @@
 </script>
 
 {#if readonly}
-  <span class="kb-widget-ro kb-number-ro">{prefix ? `${prefix} ` : ''}{formatNumber(numeric, shape)}{suffix ? ` ${suffix}` : ''}</span>
+  <span class="kb-widget-ro kb-number-ro">{prefix ? `${prefix} ` : ''}{formatNumber(numeric, shape, formatLocale())}{suffix ? ` ${suffix}` : ''}</span>
 {:else}
   <div class="relative flex items-center">
     {#if prefix}

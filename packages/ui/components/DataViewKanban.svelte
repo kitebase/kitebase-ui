@@ -18,7 +18,7 @@
   import type { CardConfig } from './dataview.types';
   import { boardColumns, valueKey, type BoardValue } from './kanban';
   import { rowTones, toneOf, type ColumnTone } from './tone';
-  import { _ } from '../i18n';
+  import { _, formatLocale } from '../i18n';
 
   export interface BoardContext {
     label: string;
@@ -49,7 +49,7 @@
   }
 
   let { rows, values, stateField, card, titles, labels = {}, pkField, activeId, sumField,
-        formatSum = (n) => n.toLocaleString(), context = null, tones = {},
+        formatSum = (n) => n.toLocaleString(formatLocale()), context = null, tones = {},
         onRowClick, onRowDblClick, onMove }: Props = $props();
 
   const columns = $derived(boardColumns(values, rows as Record<string, unknown>[],
@@ -89,7 +89,7 @@
     if (typeof value === 'boolean') return value ? _('Yes') : _('No');
     if (typeof value === 'string' && ISO_DATE.test(value)) {
       const d = new Date(value);
-      if (!isNaN(d.getTime())) return value.length > 10 ? d.toLocaleString() : d.toLocaleDateString();
+      if (!isNaN(d.getTime())) return value.length > 10 ? d.toLocaleString(formatLocale()) : d.toLocaleDateString(formatLocale());
     }
     if (typeof value === 'object') return JSON.stringify(value);
     return String(value);

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { formatLocale } from '$kitebase/i18n';
 
-  // Client-side clock. Seam: format/locale later from serverConfig locale and,
-  // for a business/operational date, env.op_date server-side.
+  // Client-side clock: the browser's day, not the working date (CurrentDate).
   let now = $state(new Date());
 
   onMount(() => {
@@ -11,7 +11,7 @@
   });
 
   const label = $derived(
-    now.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })
+    now.toLocaleDateString(formatLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
   );
 </script>
 
