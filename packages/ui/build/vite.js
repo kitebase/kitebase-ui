@@ -5,7 +5,9 @@
  * between clients is the app binding, and that is already in kitebase.config.js.
  * The SvelteKit options (kit.js) go to the sveltekit() plugin.
  */
+import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
+import { basename } from 'path';
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { loadEnv } from 'vite';
@@ -17,6 +19,20 @@ import { kitebasePluginGlobs } from './plugin-globs.js';
 // client instead, one copy shared with it.
 const uiPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const shared = ['svelte', ...Object.keys(uiPackage.dependencies ?? {})];
+
+/**
+ * Vite's cache, one per application: it holds the pre-bundled packages and the
+ * lock that refuses a second dev server on the same project. Apart, two
+ * applications run side by side on one client; the same one twice is refused.
+ * The hash tells apart two directories of the same name.
+ *
+ * @param {string} appRoot  absolute application directory
+ * @returns {string} relative to the client
+ */
+export function cacheDirOf(appRoot) {
+  const hash = createHash('sha256').update(appRoot).digest('hex').slice(0, 8);
+  return `node_modules/.vite/${basename(appRoot)}-${hash}`;
+}
 
 /**
  * @param {import('../../../apps.config.js').ResolvedApp} app  from resolveApp()
@@ -56,6 +72,8 @@ export function kitebaseVite(app) {
 
     return {
       plugins: [tailwindcss(), sveltekit(kitebaseKit(app)), kitebasePluginGlobs(app)],
+
+      cacheDir: cacheDirOf(app.appRoot),
 
       resolve: { dedupe: shared },
 
