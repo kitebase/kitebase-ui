@@ -60,11 +60,14 @@ export function appDirectory(argv) {
  * load it just as happily.
  *
  * @param {string} app  absolute application directory
- * @param {{ run?: typeof spawnSync }} [io]  seam for testing
+ * @param {{ run?: typeof spawnSync, platform?: string }} [io]  seam for testing
  * @returns {string} the directory written
  */
-export function buildApp(app, { run = spawnSync } = {}) {
-  const result = run('pnpm', ['--filter', 'shell', 'build'], {
+export function buildApp(app, { run = spawnSync, platform = process.platform } = {}) {
+  const build = ['pnpm', '--filter', 'shell', 'build'];
+  // On Windows pnpm is a .cmd, which only the command interpreter can start.
+  const [command, ...args] = platform === 'win32' ? ['cmd', '/d', '/s', '/c', ...build] : build;
+  const result = run(command, args, {
     cwd: CLIENT,
     stdio: 'inherit',
     env: { ...process.env, KITEBASE_APP_ROOT: app }

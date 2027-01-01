@@ -48,13 +48,23 @@ describe('the build', () => {
       mkdirSync(resolve(CLIENT, 'apps/shell/build'), { recursive: true });
       return { status: 0 };
     };
-    const target = buildApp(app, { run });
+    const target = buildApp(app, { run, platform: 'linux' });
 
     expect(target).toBe(resolve(app, 'clientui'));   // not static/: that is the app's own
     expect(seen.command).toBe('pnpm');
     expect(seen.args).toEqual(['--filter', 'shell', 'build']);
     expect(seen.options.env.KITEBASE_APP_ROOT).toBe(app);
     expect(seen.options.cwd).toBe(CLIENT);
+  });
+
+  it('goes through cmd on Windows, where pnpm is a .cmd', () => {
+    let seen;
+    const run = (command, args) => {
+      seen = [command, ...args];
+      return { status: 1 };
+    };
+    expect(() => buildApp(anApp(), { run, platform: 'win32' })).toThrow(/failed/);
+    expect(seen).toEqual(['cmd', '/d', '/s', '/c', 'pnpm', '--filter', 'shell', 'build']);
   });
 
   it('does not install a failed build', () => {
